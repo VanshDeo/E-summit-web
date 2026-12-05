@@ -1,40 +1,61 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Preloader } from "@/components/preloader";
 import { RouteProgress } from "@/components/route-progress";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { SummitStoryGallery } from "@/components/summit-story-gallery";
 
-const experiences = [
-  {
-    index: "01",
-    category: "Compete",
-    title: "Put the idea to the test",
-    detail: "Case challenges and pitch formats for turning a sharp idea into a stronger plan.",
-    code: "FIELD / 01",
-  },
-  {
-    index: "02",
-    category: "Learn",
-    title: "Get closer to the builders",
-    detail: "Founder conversations and practical sessions on what it takes to start and grow.",
-    code: "FIELD / 02",
-  },
-  {
-    index: "03",
-    category: "Connect",
-    title: "Find your next collaborator",
-    detail: "Meet students, founders and mentors who are working on ideas of their own.",
-    code: "FIELD / 03",
-  },
-];
+const AMG_BLACK = { r: 35, g: 31, b: 32 }; // #231F20
+const AMG_WHITE = { r: 255, g: 255, b: 255 }; // #FFFFFF
 
 export default function Home() {
   const [heroEntered, setHeroEntered] = useState(false);
   const completeIntro = useCallback(() => setHeroEntered(true), []);
+  const shellRef = useRef<HTMLElement>(null);
+  const storyAnchorRef = useRef<HTMLDivElement>(null);
+
+  // Smooth scroll-driven background transition from AMG Black (#231F20) to AMG White (#FFFFFF)
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateBackground = () => {
+      const shell = shellRef.current;
+      const anchor = storyAnchorRef.current;
+      if (!shell || !anchor) return;
+
+      const rect = anchor.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const start = vh * 0.85;
+      const end = vh * 0.15;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      const t = Math.min(1, Math.max(0, raw));
+
+      const r = Math.round(AMG_BLACK.r + (AMG_WHITE.r - AMG_BLACK.r) * t);
+      const g = Math.round(AMG_BLACK.g + (AMG_WHITE.g - AMG_BLACK.g) * t);
+      const b = Math.round(AMG_BLACK.b + (AMG_WHITE.b - AMG_BLACK.b) * t);
+
+      shell.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    };
+
+    const onScroll = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateBackground);
+    };
+
+    updateBackground();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
-    <main className="site-shell min-h-screen">
+    <main ref={shellRef} className="site-shell min-h-screen" style={{ backgroundColor: "#231F20" }}>
       <Preloader onComplete={completeIntro} />
       <RouteProgress />
 
@@ -46,7 +67,7 @@ export default function Home() {
             <span>KGC eSummit</span>
           </a>
           <p className="hero__edition">King George&apos;s College · Entrepreneurship Summit</p>
-          <a className="nav-action" href="#experiences">Explore</a>
+          <a className="nav-action" href="#story">Explore</a>
         </header>
 
         <div className="hero__main">
@@ -55,8 +76,8 @@ export default function Home() {
             <h1 id="hero-title" className="font-display uppercase text-petronas"><span>Apex of</span><span>Audacity</span></h1>
             <p className="hero__description">A meeting point for people ready to turn ambitious ideas into ventures, movements and momentum.</p>
             <div className="hero__actions">
-              <a className="primary-cta" href="#experiences">Enter the summit</a>
-              <a className="secondary-cta" href="#summit">Discover the vision</a>
+              <a className="primary-cta" href="#story">Enter the summit</a>
+              <a className="secondary-cta" href="#story">Discover the vision</a>
             </div>
           </div>
 
@@ -84,62 +105,16 @@ export default function Home() {
 
         <footer className="hero__foot">
           <span>King George&apos;s College</span>
-          <a className="scroll-cue" href="#summit"><span className="scroll-cue__line" aria-hidden="true" />Scroll to explore</a>
+          <a className="scroll-cue" href="#story"><span className="scroll-cue__line" aria-hidden="true" />Scroll to explore</a>
           <span>A summit for ambitious ideas</span>
         </footer>
       </section>
 
-      <section id="summit" className="summit-section" aria-labelledby="summit-title">
-        <ScrollReveal variant="wipe" className="summit-section__heading">
-          <p className="section-kicker">The idea behind the summit</p>
-          <h2 id="summit-title">Audacity is the first move</h2>
+      <div id="story" ref={storyAnchorRef}>
+        <ScrollReveal variant="rise" threshold={0.02}>
+          <SummitStoryGallery transparentBg />
         </ScrollReveal>
-        <ScrollReveal variant="rise" className="summit-section__copy">
-          <p>Every venture starts before the outcome is certain. This summit is a place to test a point of view, learn from people who have built, and meet others ready to make something real.</p>
-          <a className="text-link" href="#experiences">Find your starting line</a>
-        </ScrollReveal>
-      </section>
-
-      <section id="experiences" className="experience-section" aria-labelledby="experience-title">
-        <div className="experience-section__header">
-          <ScrollReveal variant="wipe">
-            <p className="section-kicker">Explore the summit</p>
-            <h2 id="experience-title">Choose your line</h2>
-          </ScrollReveal>
-          <ScrollReveal variant="rise" delay={100}>
-            <p className="experience-section__note">Illustrative formats for the site concept. Final event names and details can replace these cards when confirmed.</p>
-          </ScrollReveal>
-        </div>
-
-        <div className="experience-grid grid gap-4">
-          {experiences.map((experience, index) => (
-            <ScrollReveal key={experience.index} variant="rise" delay={index * 90} className="experience-reveal">
-              <article className="experience-card group">
-                <div className="experience-card__top">
-                  <span>{experience.code}</span>
-                  <span className="experience-card__index">{experience.index}</span>
-                </div>
-                <p className="experience-card__category">{experience.category}</p>
-                <h3>{experience.title}</h3>
-                <p className="experience-card__detail">{experience.detail}</p>
-                <span className="experience-card__rule" aria-hidden="true" />
-                <a href="#register" className="experience-card__link" aria-label={`Learn more about ${experience.category.toLowerCase()}`}>
-                  <span>Explore format</span><span className="experience-card__arrow" aria-hidden="true">↗</span>
-                </a>
-              </article>
-            </ScrollReveal>
-          ))}
-        </div>
-      </section>
-
-      <section id="register" className="final-section" aria-labelledby="final-title">
-        <ScrollReveal variant="image" className="final-section__inner">
-          <p className="section-kicker">KGC eSummit</p>
-          <h2 id="final-title">Take the idea<br />to its apex</h2>
-          <a className="primary-cta bg-petronas text-amg-black" href="#home">Back to the start</a>
-        </ScrollReveal>
-        <footer className="site-footer"><span>King George&apos;s College</span><span>Apex of Audacity</span></footer>
-      </section>
+      </div>
     </main>
   );
 }

@@ -9,9 +9,10 @@ type ScrollRevealProps = {
   className?: string;
   variant?: RevealVariant;
   delay?: number;
+  threshold?: number;
 };
 
-export function ScrollReveal({ children, className = "", variant = "rise", delay = 0 }: ScrollRevealProps) {
+export function ScrollReveal({ children, className = "", variant = "rise", delay = 0, threshold = 0.18 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [prepared, setPrepared] = useState(false);
@@ -32,11 +33,11 @@ export function ScrollReveal({ children, className = "", variant = "rise", delay
         setVisible(true);
         observer.disconnect();
       }
-    }, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold, rootMargin: "0px 0px -6% 0px" });
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [threshold]);
 
   const style = { "--reveal-delay": `${delay}ms` } as CSSProperties;
   return (

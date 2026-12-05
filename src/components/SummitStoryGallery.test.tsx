@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SummitStoryGallery } from './SummitStoryGallery';
 import { TopographicContours } from './TopographicContours';
@@ -6,10 +6,9 @@ import { EditorialSignature } from './EditorialSignature';
 import { DEFAULT_GALLERY_CARDS } from '../data/summitStoryData';
 
 describe('SummitStoryGallery', () => {
-  it('renders editorial quotes, archive header, and all default gallery cards', () => {
+  it('renders editorial quotes and all default gallery cards without the removed second section', () => {
     render(<SummitStoryGallery />);
 
-    expect(screen.getByText('E-Summit Archive')).toBeInTheDocument();
     expect(screen.getAllByText(/It doesn't matter where you start/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/turn bold ideas into reality/i).length).toBeGreaterThan(0);
 
@@ -21,22 +20,10 @@ describe('SummitStoryGallery', () => {
     // Badge widget on E-SUMMIT 2025 card
     expect(screen.getByText('01')).toBeInTheDocument();
     expect(screen.getByText('E-SUMMIT')).toBeInTheDocument();
-  });
 
-  it('renders the bottom ON STAGE / OFF STAGE transition section and Replay Story action', () => {
-    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    render(<SummitStoryGallery />);
-
-    expect(screen.getByText('ON')).toBeInTheDocument();
-    expect(screen.getByText('OFF')).toBeInTheDocument();
-    expect(screen.getAllByText('STAGE').length).toBe(2);
-
-    const replayBtn = screen.getByRole('link', { name: /Replay Story/i });
-    expect(replayBtn).toBeInTheDocument();
-    fireEvent.click(replayBtn);
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
-
-    scrollToSpy.mockRestore();
+    // Removed second section must not be present
+    expect(screen.queryByRole('link', { name: /Replay Story/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('STAGE')).not.toBeInTheDocument();
   });
 
   it('opens and closes the lightbox modal when clicking a card and pressing Escape', () => {
@@ -68,7 +55,7 @@ describe('SummitStoryGallery', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('supports custom cards, quotes, and transition props', () => {
+  it('supports custom cards and quotes props', () => {
     render(
       <SummitStoryGallery
         cards={[
@@ -97,33 +84,17 @@ describe('SummitStoryGallery', () => {
             signatureVariant: 'first',
           },
         ]}
-        transition={{
-          leftTopWord: 'IDEATE',
-          leftBottomWord: 'FAST',
-          rightTopWord: 'SHIP',
-          rightBottomWord: 'NOW',
-          scriptWord: 'Ignite',
-          leftImageUrl: 'https://example.com/left.jpg',
-          rightImageUrl: 'https://example.com/right.jpg',
-          subtitle: 'Custom transition subtitle.',
-        }}
       />
     );
 
     expect(screen.getAllByText('CUSTOM STAGE, 2026').length).toBeGreaterThan(0);
     expect(screen.getAllByText(/boldly/i).length).toBeGreaterThan(0);
-    expect(screen.getByText('IDEATE')).toBeInTheDocument();
-    expect(screen.getByText('SHIP')).toBeInTheDocument();
-    expect(screen.getByText('Custom transition subtitle.')).toBeInTheDocument();
   });
 });
 
 describe('Supporting SVG components', () => {
-  it('renders TopographicContours in both dark and light variants', () => {
-    const { container, rerender } = render(<TopographicContours variant="dark" />);
-    expect(container.querySelector('svg')).toBeInTheDocument();
-
-    rerender(<TopographicContours variant="light" />);
+  it('renders TopographicContours SVG', () => {
+    const { container } = render(<TopographicContours />);
     expect(container.querySelector('svg')).toBeInTheDocument();
   });
 

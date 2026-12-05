@@ -6,7 +6,7 @@ export interface GalleryCardItem {
   title: string;
   description: string;
   imageUrl: string;
-  /** Left offset in px along the 3400px horizontal editorial canvas */
+  /** Left offset in px along the horizontal editorial canvas */
   x: number;
   /** Top offset in % of the 100vh stage */
   yPercent: number;
@@ -26,7 +26,7 @@ export interface GalleryQuoteItem {
   beforeHighlight: string;
   highlight: string;
   afterHighlight: string;
-  /** Left offset in px along the 3400px horizontal editorial canvas */
+  /** Left offset in px along the horizontal editorial canvas */
   x: number;
   /** Top offset in % of the 100vh stage */
   yPercent: number;
@@ -34,19 +34,7 @@ export interface GalleryQuoteItem {
   signatureVariant: 'first' | 'second';
 }
 
-export interface SummitTransitionConfig {
-  leftTopWord: string;
-  leftBottomWord: string;
-  rightTopWord: string;
-  rightBottomWord: string;
-  scriptWord: string;
-  leftImageUrl: string;
-  rightImageUrl: string;
-  subtitle: string;
-}
-
 export interface SummitStoryGalleryProps {
   cards?: GalleryCardItem[];
   quotes?: GalleryQuoteItem[];
-  transition?: SummitTransitionConfig;
 }

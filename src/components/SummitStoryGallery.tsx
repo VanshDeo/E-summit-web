@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Flame, X, ArrowUpRight } from 'lucide-react';
+import { Flame, X } from 'lucide-react';
 import {
   DEFAULT_GALLERY_CARDS,
   DEFAULT_GALLERY_QUOTES,
-  DEFAULT_TRANSITION_CONFIG,
 } from '../data/summitStoryData';
 import { GalleryCardItem, SummitStoryGalleryProps } from '../types/gallery';
 import { EditorialSignature } from './EditorialSignature';
@@ -14,11 +13,12 @@ const CANVAS_WIDTH = 3080;
 export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
   cards = DEFAULT_GALLERY_CARDS,
   quotes = DEFAULT_GALLERY_QUOTES,
-  transition = DEFAULT_TRANSITION_CONFIG,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const contoursRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const progressThumbRef = useRef<HTMLDivElement>(null);
 
   const [selectedCard, setSelectedCard] = useState<GalleryCardItem | null>(null);
@@ -44,7 +44,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
     };
 
     const tick = () => {
-      currentProgress += (targetProgress - currentProgress) * 0.09;
+      currentProgress += (targetProgress - currentProgress) * 0.085;
 
       const viewportW = window.innerWidth;
       const maxTranslate = Math.max(0, CANVAS_WIDTH - viewportW);
@@ -54,10 +54,9 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
         trackRef.current.style.transform = `translate3d(-${translateX}px, 0, 0)`;
       }
       if (contoursRef.current) {
-        contoursRef.current.style.transform = `translate3d(-${translateX * 0.45}px, 0, 0)`;
+        contoursRef.current.style.transform = `translate3d(-${translateX * 0.42}px, 0, 0)`;
       }
       if (progressThumbRef.current) {
-        // Track is 48px wide, thumb is 20px wide => 28px travel
         progressThumbRef.current.style.transform = `translate3d(${currentProgress * 28}px, 0, 0)`;
       }
 
@@ -76,7 +75,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
     };
   }, []);
 
-  // Drag-to-scroll support that stays synchronized with vertical page scroll
+  // Drag-to-scroll support + subtle cursor-tracking Petronas Green background spotlight
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -96,6 +95,15 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Update interactive Petronas Green background spotlight on hover
+    if (spotlightRef.current && stageRef.current) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spotlightRef.current.style.opacity = '1';
+      spotlightRef.current.style.background = `radial-gradient(640px circle at ${x}px ${y}px, rgba(0, 210, 190, 0.11), transparent 70%)`;
+    }
+
     if (!dragStateRef.current.active) return;
     const deltaX = dragStateRef.current.startX - e.clientX;
     if (Math.abs(deltaX) > 5) {
@@ -117,6 +125,13 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
     setIsDragging(false);
   };
 
+  const handlePointerLeave = () => {
+    handlePointerUp();
+    if (spotlightRef.current) {
+      spotlightRef.current.style.opacity = '0';
+    }
+  };
+
   const handleCardClick = (card: GalleryCardItem) => {
     if (dragStateRef.current.moved) return;
     setSelectedCard(card);
@@ -131,60 +146,45 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full bg-[#231F20]">
       {/* =====================================================================
           DESKTOP: Sticky Scroll-Linked Horizontal Editorial Canvas
          ===================================================================== */}
       <section
         ref={sectionRef}
         aria-label="E-Summit Editorial Story Gallery"
-        className="relative hidden md:block h-[380vh] w-full bg-[#1d0b07]"
+        className="relative hidden md:block h-[360vh] w-full bg-[#231F20]"
       >
         <div
+          ref={stageRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          className={`sticky top-0 h-screen w-full overflow-hidden select-none ${
+          onPointerLeave={handlePointerLeave}
+          className={`sticky top-0 h-screen w-full overflow-hidden select-none bg-[#231F20] ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
-          {/* Warm orange & crimson ambient radial glow washes */}
+          {/* Interactive Cursor-Tracking Petronas Green Background Spotlight */}
           <div
-            className="pointer-events-none absolute -left-32 top-1/4 h-[520px] w-[520px] rounded-full opacity-30 blur-[140px]"
-            style={{ background: 'radial-gradient(circle, #ff5722 0%, transparent 70%)' }}
-          />
-          <div
-            className="pointer-events-none absolute right-0 bottom-0 h-[560px] w-[560px] rounded-full opacity-25 blur-[150px]"
-            style={{ background: 'radial-gradient(circle, #dc2626 0%, transparent 70%)' }}
+            ref={spotlightRef}
+            className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-500"
+            aria-hidden="true"
           />
 
           {/* Parallax Topographic Contour Lines */}
           <div
             ref={contoursRef}
-            className="pointer-events-none absolute inset-y-0 left-0 will-change-transform"
+            className="pointer-events-none absolute inset-y-0 left-0 z-0 will-change-transform"
             style={{ width: `${CANVAS_WIDTH}px` }}
           >
-            <TopographicContours variant="dark" className="h-full w-full" />
-          </div>
-
-          {/* Subtle Top Navigation / Brand Pill */}
-          <div className="pointer-events-none absolute top-6 left-8 right-8 z-20 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-r from-[#ff8a3d] to-[#dc2626] shadow-[0_0_12px_#ff5722]" />
-              <span className="font-mono-label text-[11px] uppercase tracking-[0.22em] text-[#ffb38a]/90">
-                E-Summit Archive
-              </span>
-            </div>
-            <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#ff9e6d]/60">
-              Scroll or Drag
-            </span>
+            <TopographicContours className="h-full w-full" />
           </div>
 
           {/* Horizontal Editorial Track */}
           <div
             ref={trackRef}
-            className="relative h-full will-change-transform"
+            className="relative z-10 h-full will-change-transform"
             style={{ width: `${CANVAS_WIDTH}px` }}
           >
             {/* Editorial Serif Quotes */}
@@ -198,9 +198,9 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                   maxWidth: `${quote.maxWidth}px`,
                 }}
               >
-                <blockquote className="font-serif-editorial text-[clamp(1.45rem,2.1vw,2.05rem)] leading-[1.18] tracking-[-0.01em] text-[#fff2e8]">
+                <blockquote className="font-serif-editorial text-[clamp(1.45rem,2.1vw,2.05rem)] leading-[1.18] tracking-[-0.01em] text-[#FFFFFF]">
                   {quote.beforeHighlight}
-                  <span className="italic font-semibold bg-gradient-to-r from-[#ff944d] via-[#ff5722] to-[#ef4444] bg-clip-text text-transparent">
+                  <span className="italic font-semibold text-[#00D2BE]">
                     {quote.highlight}
                   </span>
                   {quote.afterHighlight}
@@ -228,7 +228,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                       setSelectedCard(card);
                     }
                   }}
-                  className="group absolute cursor-pointer focus:outline-none"
+                  className="group absolute cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus:outline-none"
                   style={{
                     left: `${card.x}px`,
                     top: `${card.yPercent}%`,
@@ -236,26 +236,25 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                   }}
                 >
                   {/* Micro Monospace Label */}
-                  <div className="mb-1.5 flex items-center justify-between">
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D2BE] opacity-0 scale-50 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100" />
                     <span
-                      className={`font-mono-label text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 ${
-                        isAmbient
-                          ? 'text-[#ffb38a]/55 group-hover:text-[#ff7a3d]'
-                          : 'text-[#ff9e6d]/90 group-hover:text-[#ff5722]'
+                      className={`font-mono-label text-[10px] uppercase tracking-[0.16em] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#00D2BE] ${
+                        isAmbient ? 'text-[#FFFFFF]/45' : 'text-[#FFFFFF]/75'
                       }`}
                     >
                       {card.label}
                     </span>
                   </div>
 
-                  {/* Image Frame */}
+                  {/* Crisp Editorial Image Frame */}
                   <div
-                    className={`relative overflow-hidden rounded-xl transition-all duration-500 ${
+                    className={`relative overflow-hidden rounded-[4px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isHero
-                        ? 'border border-[#ff6b2b]/30 shadow-[0_24px_64px_-18px_rgba(255,87,34,0.38)] group-hover:border-[#ff5722]/70 group-hover:shadow-[0_28px_72px_-14px_rgba(220,38,38,0.48)]'
+                        ? 'border border-[#FFFFFF]/15 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)] group-hover:border-[#00D2BE]/80 group-hover:shadow-[0_26px_64px_-16px_rgba(0,210,190,0.28)]'
                         : isAmbient
-                          ? 'border border-[#ff6b2b]/12 shadow-lg group-hover:border-[#ff6b2b]/45'
-                          : 'border border-[#ff6b2b]/25 shadow-[0_18px_48px_-16px_rgba(234,88,12,0.3)] group-hover:border-[#ff5722]/65'
+                          ? 'border border-[#FFFFFF]/10 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.65)] group-hover:border-[#00D2BE]/70 group-hover:shadow-[0_20px_48px_-14px_rgba(0,210,190,0.22)]'
+                          : 'border border-[#FFFFFF]/12 shadow-[0_18px_45px_-16px_rgba(0,0,0,0.7)] group-hover:border-[#00D2BE]/75 group-hover:shadow-[0_22px_54px_-15px_rgba(0,210,190,0.25)]'
                     }`}
                     style={{ aspectRatio: card.aspectRatio }}
                   >
@@ -264,30 +263,24 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                       alt={card.title}
                       loading="lazy"
                       draggable={false}
-                      className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] ${
+                      className={`h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] ${
                         isAmbient ? 'card-ambient-filter' : ''
                       }`}
                     />
 
-                    {/* Subtle warm orange-red vignette overlay */}
-                    <div
-                      className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-                        isAmbient
-                          ? 'bg-gradient-to-t from-[#2a0c05]/55 via-transparent to-transparent opacity-80 group-hover:opacity-35'
-                          : 'bg-gradient-to-t from-[#260a04]/45 via-transparent to-transparent opacity-60 group-hover:opacity-25'
-                      }`}
-                    />
+                    {/* Subtle Petronas Green bottom accent line on hover */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[#00D2BE] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
                   </div>
 
                   {/* Optional Badge Widget (mirrors the `1 | helmet` badge in the video) */}
                   {card.badge && (
-                    <div className="mt-3.5 inline-flex items-center gap-2.5 rounded-lg border border-[#ff6b2b]/30 bg-[#2d1009]/85 px-3 py-1.5 backdrop-blur-md shadow-[0_8px_24px_rgba(220,38,38,0.2)]">
-                      <span className="font-mono-label text-xs font-medium text-[#fff2e8]">
+                    <div className="mt-3.5 inline-flex items-center gap-2.5 rounded-[4px] border border-[#FFFFFF]/15 bg-[#231F20]/90 px-3 py-1.5 backdrop-blur-md transition-colors duration-300 group-hover:border-[#00D2BE]/60">
+                      <span className="font-mono-label text-xs font-medium text-[#FFFFFF]">
                         {card.badge.number}
                       </span>
-                      <span className="h-3.5 w-px bg-[#ff6b2b]/35" />
-                      <Flame className="h-3.5 w-3.5 text-[#ff5722]" />
-                      <span className="font-mono-label text-[10px] tracking-[0.14em] text-[#ffb38a]">
+                      <span className="h-3.5 w-px bg-[#FFFFFF]/20" />
+                      <Flame className="h-3.5 w-3.5 text-[#00D2BE]" />
+                      <span className="font-mono-label text-[10px] tracking-[0.14em] text-[#FFFFFF]/80">
                         {card.badge.tag}
                       </span>
                     </div>
@@ -299,10 +292,10 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
 
           {/* Bottom-Center Pill Progress Indicator (exact match to video) */}
           <div className="pointer-events-none absolute bottom-6 left-1/2 z-20 -translate-x-1/2">
-            <div className="h-1.5 w-12 rounded-full bg-[#3f180e]/90 p-[1px] ring-1 ring-[#ff6b2b]/25 backdrop-blur-sm">
+            <div className="h-1.5 w-12 rounded-full bg-[#FFFFFF]/15 p-[1px] backdrop-blur-sm">
               <div
                 ref={progressThumbRef}
-                className="h-full w-5 rounded-full bg-gradient-to-r from-[#ff944d] via-[#ff5722] to-[#dc2626] shadow-[0_0_10px_rgba(255,87,34,0.8)] will-change-transform"
+                className="h-full w-5 rounded-full bg-[#00D2BE] shadow-[0_0_10px_rgba(0,210,190,0.75)] will-change-transform"
               />
             </div>
           </div>
@@ -312,21 +305,14 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
       {/* =====================================================================
           MOBILE: Clean Horizontal Swipeable Editorial Gallery
          ===================================================================== */}
-      <section className="relative block md:hidden bg-[#1d0b07] px-5 py-14 overflow-hidden">
-        <TopographicContours variant="dark" className="absolute inset-0 h-full w-full opacity-70" />
+      <section className="relative block md:hidden min-h-screen bg-[#231F20] px-5 py-14 overflow-hidden">
+        <TopographicContours className="absolute inset-0 h-full w-full opacity-75" />
         <div className="relative z-10">
-          <div className="mb-6 flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-r from-[#ff8a3d] to-[#dc2626]" />
-            <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#ffb38a]">
-              E-Summit Story Archive
-            </span>
-          </div>
-
           {quotes[0] && (
             <div className="mb-8">
-              <blockquote className="font-serif-editorial text-2xl leading-snug text-[#fff2e8]">
+              <blockquote className="font-serif-editorial text-2xl leading-snug text-[#FFFFFF]">
                 {quotes[0].beforeHighlight}
-                <span className="italic font-semibold text-[#ff5722]">
+                <span className="italic font-semibold text-[#00D2BE]">
                   {quotes[0].highlight}
                 </span>
                 {quotes[0].afterHighlight}
@@ -340,16 +326,16 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
               <article
                 key={card.id}
                 onClick={() => setSelectedCard(card)}
-                className="w-[74vw] max-w-[290px] shrink-0 snap-center"
+                className="group w-[74vw] max-w-[290px] shrink-0 snap-center"
               >
-                <span className="font-mono-label mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-[#ff9e6d]">
+                <span className="font-mono-label mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-[#FFFFFF]/75 group-hover:text-[#00D2BE]">
                   {card.label}
                 </span>
-                <div className="aspect-[4/4.5] overflow-hidden rounded-xl border border-[#ff6b2b]/30 shadow-lg">
+                <div className="aspect-[4/4.5] overflow-hidden rounded-[4px] border border-[#FFFFFF]/15 transition-colors duration-300 group-hover:border-[#00D2BE]/70">
                   <img
                     src={card.imageUrl}
                     alt={card.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     loading="lazy"
                   />
                 </div>
@@ -359,9 +345,9 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
 
           {quotes[1] && (
             <div className="mt-6">
-              <blockquote className="font-serif-editorial text-xl leading-snug text-[#fff2e8]">
+              <blockquote className="font-serif-editorial text-xl leading-snug text-[#FFFFFF]">
                 {quotes[1].beforeHighlight}
-                <span className="italic font-semibold text-[#ff5722]">
+                <span className="italic font-semibold text-[#00D2BE]">
                   {quotes[1].highlight}
                 </span>
                 {quotes[1].afterHighlight}
@@ -373,134 +359,30 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
       </section>
 
       {/* =====================================================================
-          TRANSITION REVEAL SECTION ("ON STAGE / OFF STAGE" — matches 00:08–00:11)
-         ===================================================================== */}
-      <section className="relative overflow-hidden bg-[#fff6f0] py-28 md:py-36 text-[#1d0b07]">
-        {/* Top gradient bridge from dark ember to warm ivory-peach */}
-        <div
-          className="pointer-events-none absolute top-0 left-0 right-0 h-20"
-          style={{
-            background: 'linear-gradient(to bottom, rgba(29, 11, 7, 0.08), transparent)',
-          }}
-        />
-
-        <TopographicContours variant="light" className="absolute inset-0 h-full w-full" />
-
-        {/* Left & Right Flanking Editorial Portraits */}
-        <div className="pointer-events-none absolute -left-10 bottom-0 hidden lg:block w-60 xl:w-72 opacity-95">
-          <div className="relative overflow-hidden rounded-tr-2xl border-t border-r border-[#ff5722]/25 shadow-2xl">
-            <img
-              src={transition.leftImageUrl}
-              alt="Speaker on stage"
-              className="h-72 w-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-tr from-[#ff5722]/25 via-transparent to-transparent" />
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute -right-10 bottom-0 hidden lg:block w-60 xl:w-72 opacity-95">
-          <div className="relative overflow-hidden rounded-tl-2xl border-t border-l border-[#dc2626]/25 shadow-2xl">
-            <img
-              src={transition.rightImageUrl}
-              alt="Founder off stage"
-              className="h-72 w-full object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-tl from-[#dc2626]/20 via-transparent to-transparent" />
-          </div>
-        </div>
-
-        {/* Centered Split Typography + Fiery Orange-Red Brushstroke Overlay */}
-        <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-          <div className="relative inline-flex flex-wrap items-center justify-center gap-6 md:gap-12">
-            {/* Left Block */}
-            <div className="relative text-center">
-              <div className="font-display-track text-5xl sm:text-6xl md:text-7xl font-bold uppercase leading-[0.88] tracking-tight text-[#1d0b07]">
-                <span className="block">{transition.leftTopWord}</span>
-                <span className="block">{transition.leftBottomWord}</span>
-              </div>
-
-              {/* Expressive Orange-Red Brushstroke Script Overlay */}
-              <svg
-                viewBox="0 0 210 95"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="pointer-events-none absolute -left-4 -top-3 h-24 w-44 md:h-28 md:w-52 -rotate-6"
-                aria-hidden="true"
-              >
-                <path
-                  d="M28 52 C 12 28, 38 8, 62 18 C 82 26, 74 62, 50 68 C 30 73, 18 52, 34 36 C 52 18, 92 24, 96 48 C 100 66, 82 64, 96 42 C 110 20, 134 26, 136 52 C 138 66, 158 34, 178 44"
-                  stroke="url(#brushGrad)"
-                  strokeWidth="8.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <defs>
-                  <linearGradient id="brushGrad" x1="15" y1="20" x2="180" y2="65" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#ff8a00" />
-                    <stop offset="0.5" stopColor="#ff4500" />
-                    <stop offset="1" stopColor="#e11d48" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
-
-            {/* Center Horizontal Dash */}
-            <span className="hidden sm:inline-block h-[3px] w-8 rounded-full bg-gradient-to-r from-[#ff6b2b] to-[#dc2626]" />
-
-            {/* Right Block */}
-            <div className="text-center">
-              <div className="font-display-track text-5xl sm:text-6xl md:text-7xl font-bold uppercase leading-[0.88] tracking-tight text-[#1d0b07]">
-                <span className="block">{transition.rightTopWord}</span>
-                <span className="block">{transition.rightBottomWord}</span>
-              </div>
-            </div>
-          </div>
-
-          <p className="mx-auto mt-8 max-w-xl text-sm sm:text-base text-[#5c2b1d]/80 leading-relaxed">
-            {transition.subtitle}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#summit-tracks"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff6b2b] via-[#ff4500] to-[#dc2626] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_-8px_rgba(255,69,0,0.55)] transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              Replay Story
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
           LIGHTBOX MODAL FOR CLICKED CARD
          ===================================================================== */}
       {selectedCard && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#120604]/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231F20]/85 p-4 backdrop-blur-md"
           onClick={() => setSelectedCard(null)}
           role="dialog"
           aria-modal="true"
           aria-label={selectedCard.title}
         >
           <div
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-[#ff6b2b]/35 bg-[#220d08] shadow-[0_30px_90px_-20px_rgba(255,87,34,0.45)]"
+            className="relative w-full max-w-xl overflow-hidden rounded-[6px] border border-[#00D2BE]/40 bg-[#231F20] shadow-[0_30px_90px_-20px_rgba(0,210,190,0.28)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedCard(null)}
               aria-label="Close preview"
-              className="absolute top-4 right-4 z-10 rounded-full border border-[#ff6b2b]/30 bg-[#1d0b07]/80 p-2 text-[#ffb38a] transition hover:border-[#ff5722] hover:text-white"
+              className="absolute top-4 right-4 z-10 rounded-full border border-[#FFFFFF]/20 bg-[#231F20]/85 p-2 text-[#FFFFFF] transition hover:border-[#00D2BE] hover:text-[#00D2BE]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#160704]">
+            <div className="aspect-[16/10] w-full overflow-hidden bg-[#191617]">
               <img
                 src={selectedCard.imageUrl}
                 alt={selectedCard.title}
@@ -509,13 +391,13 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
             </div>
 
             <div className="p-6">
-              <span className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#ff7a3d]">
+              <span className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#00D2BE]">
                 {selectedCard.label}
               </span>
-              <h3 className="font-serif-editorial mt-1.5 text-3xl font-semibold text-[#fff2e8]">
+              <h3 className="font-serif-editorial mt-1.5 text-3xl font-semibold text-[#FFFFFF]">
                 {selectedCard.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#ffd7c2]/80">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#FFFFFF]/75">
                 {selectedCard.description}
               </p>
             </div>

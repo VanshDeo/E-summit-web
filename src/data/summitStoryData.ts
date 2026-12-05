@@ -1,4 +1,4 @@
-import { GalleryCardItem, GalleryQuoteItem, SummitTransitionConfig } from '../types/gallery';
+import { GalleryCardItem, GalleryQuoteItem } from '../types/gallery';
 
 /**
  * Editorial E-Summit story gallery dataset.
@@ -174,16 +174,3 @@ export const DEFAULT_GALLERY_QUOTES: GalleryQuoteItem[] = [
     signatureVariant: 'second',
   },
 ];
-
-export const DEFAULT_TRANSITION_CONFIG: SummitTransitionConfig = {
-  leftTopWord: 'ON',
-  leftBottomWord: 'STAGE',
-  rightTopWord: 'OFF',
-  rightBottomWord: 'STAGE',
-  scriptWord: 'Ignite',
-  leftImageUrl:
-    'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=700&q=85',
-  rightImageUrl:
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=85',
-  subtitle: 'Explore the two sides of E-Summit — keynotes in the spotlight and real conversations behind the scenes.',
-};

@@ -1,8 +1,24 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build
+dist
+dist-ssr
+*.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
 
 ._*
-node_modules
-.next
-out
-build
+.next/
+out/
+build/
 *.tsbuildinfo
 .DS_Store

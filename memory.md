@@ -33,6 +33,7 @@ Preloader/hero → theme overview → events and competitions → speakers → s
 
 - Node.js 20.9+, Next.js App Router, React, TypeScript, Tailwind CSS 4 and Lenis.
 - Install with `npm install`; start with `npm run dev`.
+- Dependency installation stalled in this environment; no lockfile or usable `node_modules` was left behind.
 - `README.md` contains the current site flow, research summary and component links.
 
 ## Design workflow notes

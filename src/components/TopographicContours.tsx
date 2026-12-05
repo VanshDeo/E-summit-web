@@ -6,14 +6,14 @@ interface TopographicContoursProps {
 
 /**
  * Multi-layered organic topographic contour lines rendered in Petronas Green (#00D2BE)
- * and AMG White (#FFFFFF) over the AMG Black (#231F20) canvas.
+ * and AMG Black (#231F20) over the AMG White (#FFFFFF) canvas.
  */
 export const TopographicContours: React.FC<TopographicContoursProps> = ({
   className = '',
 }) => {
-  const petronasStroke = 'rgba(0, 210, 190, 0.16)';
-  const whiteStroke = 'rgba(255, 255, 255, 0.07)';
-  const subtlePetronas = 'rgba(0, 210, 190, 0.09)';
+  const petronasStroke = 'rgba(0, 210, 190, 0.24)';
+  const blackStroke = 'rgba(35, 31, 32, 0.08)';
+  const subtlePetronas = 'rgba(0, 210, 190, 0.14)';
 
   return (
     <svg
@@ -32,7 +32,7 @@ export const TopographicContours: React.FC<TopographicContoursProps> = ({
       />
       <path
         d="M-60 320 C 220 230, 410 540, 710 450 C 980 370, 1080 140, 1410 195 C 1710 245, 1820 590, 2170 520 C 2520 450, 2650 180, 3020 260 C 3240 308, 3360 410, 3500 350"
-        stroke={whiteStroke}
+        stroke={blackStroke}
         strokeWidth="1.25"
       />
       <path
@@ -44,7 +44,7 @@ export const TopographicContours: React.FC<TopographicContoursProps> = ({
       {/* Closed organic contour loops */}
       <path
         d="M 480 180 C 610 110, 810 140, 860 250 C 910 360, 780 510, 620 500 C 460 490, 350 250, 480 180 Z"
-        stroke={whiteStroke}
+        stroke={blackStroke}
         strokeWidth="1.2"
       />
       <path
@@ -60,13 +60,13 @@ export const TopographicContours: React.FC<TopographicContoursProps> = ({
       />
       <path
         d="M 1560 350 C 1690 285, 1890 315, 1940 420 C 1990 525, 1865 645, 1715 635 C 1565 625, 1430 415, 1560 350 Z"
-        stroke={whiteStroke}
+        stroke={blackStroke}
         strokeWidth="1.1"
       />
 
       <path
         d="M 2480 120 C 2660 45, 2940 90, 3010 230 C 3080 370, 2920 530, 2710 510 C 2500 490, 2300 195, 2480 120 Z"
-        stroke={whiteStroke}
+        stroke={blackStroke}
         strokeWidth="1.2"
       />
       <path

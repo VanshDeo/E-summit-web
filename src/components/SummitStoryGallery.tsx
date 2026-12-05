@@ -13,6 +13,7 @@ const CANVAS_WIDTH = 3080;
 export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
   cards = DEFAULT_GALLERY_CARDS,
   quotes = DEFAULT_GALLERY_QUOTES,
+  transparentBg = false,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -95,13 +96,12 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Update interactive Petronas Green background spotlight on hover
     if (spotlightRef.current && stageRef.current) {
       const rect = stageRef.current.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       spotlightRef.current.style.opacity = '1';
-      spotlightRef.current.style.background = `radial-gradient(640px circle at ${x}px ${y}px, rgba(0, 210, 190, 0.11), transparent 70%)`;
+      spotlightRef.current.style.background = `radial-gradient(640px circle at ${x}px ${y}px, rgba(0, 210, 190, 0.14), transparent 70%)`;
     }
 
     if (!dragStateRef.current.active) return;
@@ -145,15 +145,17 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const surfaceBgClass = transparentBg ? 'bg-transparent' : 'bg-[#FFFFFF]';
+
   return (
-    <div className="relative w-full bg-[#231F20]">
+    <div className={`relative w-full ${surfaceBgClass}`}>
       {/* =====================================================================
-          DESKTOP: Sticky Scroll-Linked Horizontal Editorial Canvas
+          DESKTOP: Sticky Scroll-Linked Horizontal Editorial Canvas (AMG White)
          ===================================================================== */}
       <section
         ref={sectionRef}
         aria-label="E-Summit Editorial Story Gallery"
-        className="relative hidden md:block h-[360vh] w-full bg-[#231F20]"
+        className={`relative hidden md:block h-[360vh] w-full ${surfaceBgClass}`}
       >
         <div
           ref={stageRef}
@@ -161,7 +163,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerLeave}
-          className={`sticky top-0 h-screen w-full overflow-hidden select-none bg-[#231F20] ${
+          className={`sticky top-0 h-screen w-full overflow-hidden select-none ${surfaceBgClass} ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -198,7 +200,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                   maxWidth: `${quote.maxWidth}px`,
                 }}
               >
-                <blockquote className="font-serif-editorial text-[clamp(1.45rem,2.1vw,2.05rem)] leading-[1.18] tracking-[-0.01em] text-[#FFFFFF]">
+                <blockquote className="font-serif-editorial text-[clamp(1.45rem,2.1vw,2.05rem)] leading-[1.18] tracking-[-0.01em] text-[#231F20]">
                   {quote.beforeHighlight}
                   <span className="italic font-semibold text-[#00D2BE]">
                     {quote.highlight}
@@ -222,13 +224,13 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                   onClick={() => handleCardClick(card)}
                   role="button"
                   tabIndex={0}
+                  aria-label={card.title}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       setSelectedCard(card);
                     }
                   }}
-                  aria-label={card.title}
                   className="group absolute cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus:outline-none"
                   style={{
                     left: `${card.x}px`,
@@ -240,10 +242,10 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                   <div
                     className={`relative overflow-hidden rounded-[4px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isHero
-                        ? 'border border-[#FFFFFF]/15 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.75)] group-hover:border-[#00D2BE]/80 group-hover:shadow-[0_26px_64px_-16px_rgba(0,210,190,0.28)]'
+                        ? 'border border-[#231F20]/15 shadow-[0_24px_60px_-20px_rgba(35,31,32,0.22)] group-hover:border-[#00D2BE] group-hover:shadow-[0_26px_64px_-16px_rgba(0,210,190,0.32)]'
                         : isAmbient
-                          ? 'border border-[#FFFFFF]/10 shadow-[0_14px_32px_-12px_rgba(0,0,0,0.65)] group-hover:border-[#00D2BE]/70 group-hover:shadow-[0_20px_48px_-14px_rgba(0,210,190,0.22)]'
-                          : 'border border-[#FFFFFF]/12 shadow-[0_18px_45px_-16px_rgba(0,0,0,0.7)] group-hover:border-[#00D2BE]/75 group-hover:shadow-[0_22px_54px_-15px_rgba(0,210,190,0.25)]'
+                          ? 'border border-[#231F20]/10 shadow-[0_14px_32px_-12px_rgba(35,31,32,0.16)] group-hover:border-[#00D2BE]/80 group-hover:shadow-[0_20px_48px_-14px_rgba(0,210,190,0.25)]'
+                          : 'border border-[#231F20]/12 shadow-[0_18px_45px_-16px_rgba(35,31,32,0.2)] group-hover:border-[#00D2BE] group-hover:shadow-[0_22px_54px_-15px_rgba(0,210,190,0.28)]'
                     }`}
                     style={{ aspectRatio: card.aspectRatio }}
                   >
@@ -265,12 +267,12 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
             })}
           </div>
 
-          {/* Bottom-Center Pill Progress Indicator (exact match to video) */}
+          {/* Bottom-Center Pill Progress Indicator */}
           <div className="pointer-events-none absolute bottom-6 left-1/2 z-20 -translate-x-1/2">
-            <div className="h-1.5 w-12 rounded-full bg-[#FFFFFF]/15 p-[1px] backdrop-blur-sm">
+            <div className="h-1.5 w-12 rounded-full bg-[#231F20]/15 p-[1px] backdrop-blur-sm">
               <div
                 ref={progressThumbRef}
-                className="h-full w-5 rounded-full bg-[#00D2BE] shadow-[0_0_10px_rgba(0,210,190,0.75)] will-change-transform"
+                className="h-full w-5 rounded-full bg-[#00D2BE] shadow-[0_0_10px_rgba(0,210,190,0.6)] will-change-transform"
               />
             </div>
           </div>
@@ -280,12 +282,12 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
       {/* =====================================================================
           MOBILE: Clean Horizontal Swipeable Editorial Gallery
          ===================================================================== */}
-      <section className="relative block md:hidden min-h-screen bg-[#231F20] px-5 py-14 overflow-hidden">
+      <section className={`relative block md:hidden min-h-screen ${surfaceBgClass} px-5 py-14 overflow-hidden`}>
         <TopographicContours className="absolute inset-0 h-full w-full opacity-75" />
         <div className="relative z-10">
           {quotes[0] && (
             <div className="mb-8">
-              <blockquote className="font-serif-editorial text-2xl leading-snug text-[#FFFFFF]">
+              <blockquote className="font-serif-editorial text-2xl leading-snug text-[#231F20]">
                 {quotes[0].beforeHighlight}
                 <span className="italic font-semibold text-[#00D2BE]">
                   {quotes[0].highlight}
@@ -303,7 +305,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                 onClick={() => setSelectedCard(card)}
                 className="group w-[74vw] max-w-[290px] shrink-0 snap-center"
               >
-                <div className="aspect-[4/4.5] overflow-hidden rounded-[4px] border border-[#FFFFFF]/15 transition-colors duration-300 group-hover:border-[#00D2BE]/70">
+                <div className="aspect-[4/4.5] overflow-hidden rounded-[4px] border border-[#231F20]/15 transition-colors duration-300 group-hover:border-[#00D2BE]">
                   <img
                     src={card.imageUrl}
                     alt={card.title}
@@ -317,7 +319,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
 
           {quotes[1] && (
             <div className="mt-6">
-              <blockquote className="font-serif-editorial text-xl leading-snug text-[#FFFFFF]">
+              <blockquote className="font-serif-editorial text-xl leading-snug text-[#231F20]">
                 {quotes[1].beforeHighlight}
                 <span className="italic font-semibold text-[#00D2BE]">
                   {quotes[1].highlight}
@@ -335,26 +337,26 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
          ===================================================================== */}
       {selectedCard && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231F20]/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#231F20]/75 p-4 backdrop-blur-md"
           onClick={() => setSelectedCard(null)}
           role="dialog"
           aria-modal="true"
           aria-label={selectedCard.title}
         >
           <div
-            className="relative w-full max-w-xl overflow-hidden rounded-[6px] border border-[#00D2BE]/40 bg-[#231F20] shadow-[0_30px_90px_-20px_rgba(0,210,190,0.28)]"
+            className="relative w-full max-w-xl overflow-hidden rounded-[6px] border border-[#00D2BE]/50 bg-[#FFFFFF] shadow-[0_30px_90px_-20px_rgba(35,31,32,0.45)]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedCard(null)}
               aria-label="Close preview"
-              className="absolute top-4 right-4 z-10 rounded-full border border-[#FFFFFF]/20 bg-[#231F20]/85 p-2 text-[#FFFFFF] transition hover:border-[#00D2BE] hover:text-[#00D2BE]"
+              className="absolute top-4 right-4 z-10 rounded-full border border-[#231F20]/20 bg-[#FFFFFF]/90 p-2 text-[#231F20] transition hover:border-[#00D2BE] hover:text-[#00D2BE]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="aspect-[16/10] w-full overflow-hidden bg-[#191617]">
+            <div className="aspect-[16/10] w-full overflow-hidden bg-[#231F20]/5">
               <img
                 src={selectedCard.imageUrl}
                 alt={selectedCard.title}
@@ -363,10 +365,10 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
             </div>
 
             <div className="p-6">
-              <h3 className="font-serif-editorial text-3xl font-semibold text-[#FFFFFF]">
+              <h3 className="font-serif-editorial text-3xl font-semibold text-[#231F20]">
                 {selectedCard.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#FFFFFF]/75">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#231F20]/75">
                 {selectedCard.description}
               </p>
             </div>

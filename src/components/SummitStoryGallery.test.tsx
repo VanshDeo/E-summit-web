@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SummitStoryGallery } from './SummitStoryGallery';
+import { SampleIntroSection } from './SampleIntroSection';
 import { TopographicContours } from './TopographicContours';
 import { EditorialSignature } from './EditorialSignature';
 import { DEFAULT_GALLERY_CARDS } from '../data/summitStoryData';
@@ -103,5 +104,15 @@ describe('Supporting SVG components', () => {
 
     rerender(<EditorialSignature variant="second" />);
     expect(container.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('renders SampleIntroSection and triggers scroll callback', () => {
+    const onScrollToGallery = vi.fn();
+    render(<SampleIntroSection onScrollToGallery={onScrollToGallery} />);
+
+    expect(screen.getByText(/Built by founders who/i)).toBeInTheDocument();
+    const scrollBtn = screen.getByRole('button', { name: /Scroll to Story/i });
+    fireEvent.click(scrollBtn);
+    expect(onScrollToGallery).toHaveBeenCalledTimes(1);
   });
 });

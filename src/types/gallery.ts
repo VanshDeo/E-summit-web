@@ -37,4 +37,6 @@ export interface GalleryQuoteItem {
 export interface SummitStoryGalleryProps {
   cards?: GalleryCardItem[];
   quotes?: GalleryQuoteItem[];
+  /** When true, uses transparent background so a parent wrapper can drive the #231F20 -> #FFFFFF transition */
+  transparentBg?: boolean;
 }

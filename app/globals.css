@@ -133,6 +133,74 @@ a:focus-visible { outline: 2px solid var(--petronas); outline-offset: 5px; }
 .scroll-reveal--image[data-prepared="true"][data-visible="false"] { opacity: 0; transform: translateY(18px) scale(.985); clip-path: inset(0 0 16% 0); }
 .scroll-reveal[data-visible="true"] { opacity: 1; transform: none; clip-path: none; }
 
+.speakers-section { position: relative; min-height: 940px; overflow: hidden; padding: 100px 0 42px; color: var(--amg-black); background: var(--amg-white); isolation: isolate; }
+.speakers-section::before { position: absolute; z-index: -1; inset: 0; content: ""; opacity: .48; background: radial-gradient(ellipse at 50% 64%,rgba(0,210,190,.12),transparent 47%),linear-gradient(180deg,#fff 0%,#fafcfb 100%); }
+.speakers-heading { position: relative; z-index: 4; width: min(90%,760px); margin: 0 auto; text-align: center; }
+.speakers-kicker { margin: 0 0 16px; color: rgba(35,31,32,.58); font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.speakers-heading h2 { margin: 0; color: var(--amg-black); font: 600 clamp(40px,6vw,76px)/.98 var(--display); letter-spacing: -.045em; text-transform: uppercase; }
+.speakers-heading h2 span { color: var(--petronas); }
+.speakers-intro { max-width: 480px; margin: 18px auto 0; color: rgba(35,31,32,.68); font: 400 clamp(16px,2vw,21px)/1.35 "Cormorant Garamond",Georgia,serif; }
+.speakers-carousel { position: relative; height: clamp(480px,55vw,640px); max-height: calc(100svh - 210px); min-height: 460px; margin: 18px auto 0; perspective: 1300px; }
+.speakers-track { position: absolute; inset: 0; will-change: transform; }
+.speaker-card { position: absolute; top: 50%; left: 50%; width: clamp(215px,25vw,360px); height: clamp(320px,41vw,550px); overflow: hidden; border: 1px solid rgba(35,31,32,.13); border-radius: 9px; background: var(--amg-black); box-shadow: 0 26px 70px -24px rgba(35,31,32,.42); transform: translate(calc(-50% + var(--card-position) * clamp(165px,25vw,350px)),calc(-50% + var(--card-distance) * 17px)) scale(calc(1 - var(--card-distance) * .14)); opacity: calc(1 - var(--card-distance) * .25); filter: saturate(calc(1 - var(--card-distance) * .24)); z-index: calc(10 - var(--card-distance)); clip-path: inset(0 round 9px); transition: transform 1050ms cubic-bezier(.34,1.56,.64,1),opacity 900ms cubic-bezier(.22,1,.36,1),filter 900ms cubic-bezier(.22,1,.36,1),box-shadow 500ms ease,border-color 500ms ease; }
+.speaker-card--active { border-color: rgba(0,210,190,.58); box-shadow: 0 34px 90px -24px rgba(35,31,32,.48),0 0 25px rgba(0,210,190,.13),inset 0 0 0 1px rgba(0,210,190,.12); }
+.speaker-card:hover { transform: translate(calc(-50% + var(--card-position) * clamp(165px,25vw,350px)),calc(-50% + var(--card-distance) * 17px - 4px)) scale(calc(1.015 - var(--card-distance) * .14)); border-color: rgba(0,210,190,.7); box-shadow: 0 34px 90px -24px rgba(35,31,32,.46),0 0 24px rgba(0,210,190,.17); }
+.speaker-card__image { width: 100%; height: 100%; object-fit: cover; }
+.speaker-card__shade { position: absolute; inset: 30% 0 0; background: linear-gradient(180deg,transparent 3%,rgba(19,20,20,.08) 28%,rgba(19,20,20,.88) 100%); }
+.speaker-card__caption { position: absolute; right: 25px; bottom: 24px; left: 25px; color: white; }
+.speaker-card__number { color: var(--petronas); font: 500 9px var(--body); letter-spacing: .16em; }
+.speaker-card__caption h3 { margin: 8px 0 3px; font: 600 clamp(22px,3vw,32px)/1.05 "Cormorant Garamond",Georgia,serif; }
+.speaker-card__caption p { margin: 0; color: rgba(255,255,255,.74); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+.speakers-controls { position: relative; z-index: 12; display: flex; align-items: center; justify-content: flex-end; gap: 14px; width: min(90%,1180px); margin: -18px auto 0; }
+.speakers-controls button { position: relative; display: grid; width: 50px; height: 50px; place-items: center; border: 1px solid rgba(35,31,32,.14); border-radius: 50%; color: var(--amg-black); background: rgba(255,255,255,.82); cursor: pointer; transition: border-color 180ms ease,color 180ms ease,background 180ms ease,transform 180ms ease; }
+.speakers-controls button:hover { border-color: var(--petronas); color: var(--amg-black); background: var(--petronas); transform: translateY(-2px); }
+.speakers-controls button svg { width: 19px; height: 19px; }
+.speakers-controls .speakers-play { width: 62px; height: 62px; border: 0; }
+.speakers-play > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.speakers-progress-track,.speakers-progress-value { fill: none; stroke-width: 3; }
+.speakers-progress-track { stroke: rgba(35,31,32,.16); }
+.speakers-progress-value { stroke: var(--petronas); stroke-dasharray: 289; stroke-linecap: round; transition: stroke-dashoffset 80ms linear; }
+.speakers-play > svg:last-child { width: 17px; height: 17px; }
+.speakers-reveal-item { opacity: 0; transform: translateY(26px); filter: blur(5px); transition: opacity 850ms cubic-bezier(.22,1,.36,1),transform 1050ms cubic-bezier(.22,1,.36,1),filter 1050ms cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--reveal-order,0) * 130ms); }
+.speakers-section--visible .speakers-reveal-item { opacity: 1; transform: translateY(0); filter: blur(0); }
+.speakers-heading h2 { display: flex; justify-content: center; gap: .2em; }
+.speakers-title-word { display: inline-flex; }
+.speakers-title-word > span { opacity: 0; transform: translateY(.45em) scale(.92); filter: blur(5px); transition: opacity 400ms ease,transform 700ms cubic-bezier(.34,1.56,.64,1),filter 600ms ease; transition-delay: calc(var(--letter-index) * 42ms); }
+.speakers-title--ready .speakers-title-word > span { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+.speakers-title-amp { color: var(--petronas); opacity: 0; transform: scale(.65); transition: opacity 500ms ease,transform 700ms cubic-bezier(.34,1.56,.64,1); transition-delay: 270ms; }
+.speakers-title--ready .speakers-title-amp { opacity: 1; transform: scale(1); }
+.speakers-curtain { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.speakers-curtain__panel { position: absolute; top: 0; bottom: 0; width: 50%; background: #eef3f1; transition: transform 1200ms cubic-bezier(.76,0,.16,1); }
+.speakers-curtain__panel--left { left: 0; transform: translateX(0); border-right: 1px solid rgba(0,210,190,.55); }
+.speakers-curtain__panel--right { right: 0; transform: translateX(0); border-left: 1px solid rgba(0,210,190,.55); }
+.speakers-curtain__seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; opacity: 0; background: var(--petronas); box-shadow: 0 0 18px rgba(0,210,190,.7); transform: scaleY(.04); transform-origin: center; transition: opacity 350ms ease,transform 650ms cubic-bezier(.22,1,.36,1); }
+.speakers-section--visible:not(.speakers-curtain--open) .speakers-curtain__seam { opacity: 1; transform: scaleY(1); }
+.speakers-curtain--open .speakers-curtain__panel--left { transform: translateX(-101%); }
+.speakers-curtain--open .speakers-curtain__panel--right { transform: translateX(101%); }
+.speakers-curtain--open .speakers-curtain__seam { opacity: 0; transform: scaleY(0); }
+.speakers-section--visible .speakers-carousel { clip-path: inset(0 50% 0 50%); opacity: .35; transition: clip-path 1000ms cubic-bezier(.76,0,.16,1),opacity 500ms ease; }
+.speakers-section--visible.speakers-curtain--open .speakers-carousel { clip-path: inset(0); opacity: 1; }
+.speaker-card { clip-path: inset(0 48% 0 48% round 9px); }
+.speakers-content--revealed .speaker-card--revealed { clip-path: inset(0 round 9px); transition: transform 1050ms cubic-bezier(.34,1.56,.64,1),opacity 900ms cubic-bezier(.22,1,.36,1),filter 900ms cubic-bezier(.22,1,.36,1),box-shadow 500ms ease,border-color 500ms ease,clip-path 850ms cubic-bezier(.22,1,.36,1); }
+.speakers-controls { opacity: 0; transform: translateY(20px); transition: opacity 650ms ease,transform 850ms cubic-bezier(.22,1,.36,1); }
+.speakers-content--revealed .speakers-controls { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 700px) {
+  .speakers-section { min-height: 760px; padding-top: 78px; }
+  .speakers-carousel { height: 480px; min-height: 0; max-height: none; margin-top: 24px; }
+  .speaker-card { width: min(58vw,280px); height: 390px; transform: translate(calc(-50% + var(--card-position) * 42vw),calc(-50% + var(--card-distance) * 12px)) scale(calc(1 - var(--card-distance) * .16)); }
+  .speaker-card:hover { transform: translate(calc(-50% + var(--card-position) * 42vw),calc(-50% + var(--card-distance) * 12px - 3px)) scale(calc(1.012 - var(--card-distance) * .16)); }
+  .speaker-card__caption { right: 16px; bottom: 18px; left: 16px; }
+  .speaker-card__caption h3 { font-size: 24px; }
+  .speaker-card__caption p { font-size: 8px; }
+  .speakers-controls { justify-content: center; margin-top: -8px; }
+  .speakers-controls button { width: 44px; height: 44px; }
+  .speakers-controls .speakers-play { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speaker-card,.speakers-controls button,.speakers-curtain__panel,.speakers-curtain__seam,.speakers-title-word > span,.speakers-title-amp,.speakers-carousel,.speakers-controls { transition-duration: .01ms; }
+}
+
 @media (max-width: 900px) {
   .hero__main { grid-template-columns: minmax(0,1fr) minmax(280px,1fr); gap: 1vw; }
   .hero h1 { font-size: clamp(68px,10vw,116px); }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Flame, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   DEFAULT_GALLERY_CARDS,
   DEFAULT_GALLERY_QUOTES,
@@ -228,6 +228,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                       setSelectedCard(card);
                     }
                   }}
+                  aria-label={card.title}
                   className="group absolute cursor-pointer transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 focus:outline-none"
                   style={{
                     left: `${card.x}px`,
@@ -235,18 +236,6 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                     width: `${card.width}px`,
                   }}
                 >
-                  {/* Micro Monospace Label */}
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D2BE] opacity-0 scale-50 transition-all duration-300 group-hover:opacity-100 group-hover:scale-100" />
-                    <span
-                      className={`font-mono-label text-[10px] uppercase tracking-[0.16em] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#00D2BE] ${
-                        isAmbient ? 'text-[#FFFFFF]/45' : 'text-[#FFFFFF]/75'
-                      }`}
-                    >
-                      {card.label}
-                    </span>
-                  </div>
-
                   {/* Crisp Editorial Image Frame */}
                   <div
                     className={`relative overflow-hidden rounded-[4px] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -271,20 +260,6 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                     {/* Subtle Petronas Green bottom accent line on hover */}
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[#00D2BE] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
                   </div>
-
-                  {/* Optional Badge Widget (mirrors the `1 | helmet` badge in the video) */}
-                  {card.badge && (
-                    <div className="mt-3.5 inline-flex items-center gap-2.5 rounded-[4px] border border-[#FFFFFF]/15 bg-[#231F20]/90 px-3 py-1.5 backdrop-blur-md transition-colors duration-300 group-hover:border-[#00D2BE]/60">
-                      <span className="font-mono-label text-xs font-medium text-[#FFFFFF]">
-                        {card.badge.number}
-                      </span>
-                      <span className="h-3.5 w-px bg-[#FFFFFF]/20" />
-                      <Flame className="h-3.5 w-3.5 text-[#00D2BE]" />
-                      <span className="font-mono-label text-[10px] tracking-[0.14em] text-[#FFFFFF]/80">
-                        {card.badge.tag}
-                      </span>
-                    </div>
-                  )}
                 </article>
               );
             })}
@@ -328,9 +303,6 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
                 onClick={() => setSelectedCard(card)}
                 className="group w-[74vw] max-w-[290px] shrink-0 snap-center"
               >
-                <span className="font-mono-label mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-[#FFFFFF]/75 group-hover:text-[#00D2BE]">
-                  {card.label}
-                </span>
                 <div className="aspect-[4/4.5] overflow-hidden rounded-[4px] border border-[#FFFFFF]/15 transition-colors duration-300 group-hover:border-[#00D2BE]/70">
                   <img
                     src={card.imageUrl}
@@ -391,10 +363,7 @@ export const SummitStoryGallery: React.FC<SummitStoryGalleryProps> = ({
             </div>
 
             <div className="p-6">
-              <span className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#00D2BE]">
-                {selectedCard.label}
-              </span>
-              <h3 className="font-serif-editorial mt-1.5 text-3xl font-semibold text-[#FFFFFF]">
+              <h3 className="font-serif-editorial text-3xl font-semibold text-[#FFFFFF]">
                 {selectedCard.title}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-[#FFFFFF]/75">

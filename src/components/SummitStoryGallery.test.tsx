@@ -6,30 +6,28 @@ import { EditorialSignature } from './EditorialSignature';
 import { DEFAULT_GALLERY_CARDS } from '../data/summitStoryData';
 
 describe('SummitStoryGallery', () => {
-  it('renders editorial quotes and all default gallery cards without the removed second section', () => {
+  it('renders editorial paragraphs and photo cards without photo tags or badges', () => {
     render(<SummitStoryGallery />);
 
+    // Editorial paragraphs above and below the photos remain
     expect(screen.getAllByText(/It doesn't matter where you start/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/turn bold ideas into reality/i).length).toBeGreaterThan(0);
 
-    // Every default card label is rendered (desktop + mobile views)
+    // Every default card image is rendered
     for (const card of DEFAULT_GALLERY_CARDS) {
-      expect(screen.getAllByText(card.label).length).toBeGreaterThan(0);
+      expect(screen.getAllByAltText(card.title).length).toBeGreaterThan(0);
+      expect(screen.queryByText(card.label)).not.toBeInTheDocument();
     }
 
-    // Badge widget on E-SUMMIT 2025 card
-    expect(screen.getByText('01')).toBeInTheDocument();
-    expect(screen.getByText('E-SUMMIT')).toBeInTheDocument();
-
-    // Removed second section must not be present
-    expect(screen.queryByRole('link', { name: /Replay Story/i })).not.toBeInTheDocument();
-    expect(screen.queryByText('STAGE')).not.toBeInTheDocument();
+    // Badge widget is removed
+    expect(screen.queryByText('01')).not.toBeInTheDocument();
+    expect(screen.queryByText('E-SUMMIT')).not.toBeInTheDocument();
   });
 
   it('opens and closes the lightbox modal when clicking a card and pressing Escape', () => {
     render(<SummitStoryGallery />);
 
-    const mainStageButtons = screen.getAllByRole('button', { name: /MAIN STAGE, 2025/i });
+    const mainStageButtons = screen.getAllByRole('button', { name: /Keynote Spotlight/i });
     fireEvent.click(mainStageButtons[0]);
 
     const dialog = screen.getByRole('dialog', { name: /Keynote Spotlight/i });
@@ -45,7 +43,7 @@ describe('SummitStoryGallery', () => {
   it('opens the lightbox modal via keyboard Enter and closes via close button', () => {
     render(<SummitStoryGallery />);
 
-    const builderCard = screen.getAllByRole('button', { name: /BUILDER LAB, 2026/i })[0];
+    const builderCard = screen.getAllByRole('button', { name: /Craft Over Noise/i })[0];
     fireEvent.keyDown(builderCard, { key: 'Enter' });
 
     expect(screen.getByRole('dialog', { name: /Craft Over Noise/i })).toBeInTheDocument();
@@ -87,7 +85,8 @@ describe('SummitStoryGallery', () => {
       />
     );
 
-    expect(screen.getAllByText('CUSTOM STAGE, 2026').length).toBeGreaterThan(0);
+    expect(screen.getAllByAltText('Custom Keynote').length).toBeGreaterThan(0);
+    expect(screen.queryByText('CUSTOM STAGE, 2026')).not.toBeInTheDocument();
     expect(screen.getAllByText(/boldly/i).length).toBeGreaterThan(0);
   });
 });

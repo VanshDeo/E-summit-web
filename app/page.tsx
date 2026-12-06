@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Navbar } from "@/components/navbar";
 import { Preloader } from "@/components/preloader";
 import { RouteProgress } from "@/components/route-progress";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -58,17 +59,11 @@ export default function Home() {
     <main ref={shellRef} className="site-shell min-h-screen" style={{ backgroundColor: "#231F20" }}>
       <Preloader onComplete={completeIntro} />
       <RouteProgress />
+      <Navbar entered={heroEntered} />
 
       <section id="home" className={`hero relative flex min-h-svh flex-col ${heroEntered ? "hero--entered" : ""}`} aria-labelledby="hero-title">
         <div className="hero__texture" aria-hidden="true" />
-        <header className="hero__nav">
-          <a className="wordmark" href="#home" aria-label="KGC eSummit home">
-            <span className="wordmark__symbol" aria-hidden="true" />
-            <span>KGC eSummit</span>
-          </a>
-          <p className="hero__edition">King George&apos;s College · Entrepreneurship Summit</p>
-          <a className="nav-action" href="#story">Explore</a>
-        </header>
+        <div className="h-14 shrink-0" aria-hidden="true" />
 
         <div className="hero__main">
           <div className="hero__copy">

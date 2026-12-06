@@ -6,6 +6,7 @@ import { Preloader } from "@/components/preloader";
 import { RouteProgress } from "@/components/route-progress";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SummitStoryGallery } from "@/components/summit-story-gallery";
+import { GuestsAndSpeakers } from "@/components/guests-and-speakers";
 
 const AMG_BLACK = { r: 35, g: 31, b: 32 }; // #231F20
 const AMG_WHITE = { r: 255, g: 255, b: 255 }; // #FFFFFF
@@ -110,6 +111,7 @@ export default function Home() {
           <SummitStoryGallery transparentBg />
         </ScrollReveal>
       </div>
+      <GuestsAndSpeakers />
     </main>
   );
 }

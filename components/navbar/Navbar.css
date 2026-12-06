@@ -1,0 +1,391 @@
+/* ==========================================================================
+   KGC eSummit Navbar — Petronas Green (#00D2BE), AMG Black (#231F20), White (#FFFFFF)
+   Exact kinetic animations matched to WEB.mp4, without gradients or glows.
+   ========================================================================== */
+
+:root {
+  --nav-accent: #00d2be;
+  --nav-accent-hover: #00b8a6;
+  --nav-black: #231f20;
+  --nav-surface: #2c2728;
+  --nav-white: #ffffff;
+  --nav-ease-expo: cubic-bezier(0.77, 0, 0.175, 1);
+  --nav-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. Fullscreen Overlay Wipe
+   -------------------------------------------------------------------------- */
+.es-nav-overlay {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path 0.6s var(--nav-ease-expo),
+    opacity 0.35s ease;
+}
+
+.es-nav-overlay[data-state='opening'],
+.es-nav-overlay[data-state='open'] {
+  clip-path: inset(0 0 0% 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.es-nav-overlay[data-state='closing'] {
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path 0.5s var(--nav-ease-expo) 0.12s,
+    opacity 0.3s ease 0.22s;
+}
+
+/* --------------------------------------------------------------------------
+   2. Kinetic Block-Reveal Wipe (Matches 00:07 & 00:28 in WEB.mp4)
+   -------------------------------------------------------------------------- */
+.es-wipe-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.es-wipe-text {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(16%);
+  transition:
+    opacity 0.26s ease,
+    transform 0.46s var(--nav-ease-out);
+}
+
+.es-nav-overlay[data-state='opening'] .es-wipe-text,
+.es-nav-overlay[data-state='open'] .es-wipe-text {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--stagger, 0) * 60ms + 150ms);
+}
+
+.es-nav-overlay[data-state='closing'] .es-wipe-text {
+  opacity: 0;
+  transform: translateY(-12%);
+  transition-delay: calc((4 - var(--stagger, 0)) * 30ms + 40ms);
+  transition-duration: 0.2s;
+}
+
+.es-wipe-bar {
+  position: absolute;
+  inset: 4% -2%;
+  background-color: var(--nav-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: 2px;
+}
+
+.es-wipe-bar-accent {
+  position: absolute;
+  top: 24%;
+  bottom: 24%;
+  left: 14%;
+  width: 46%;
+  background-color: var(--nav-white);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+@keyframes esBlockRevealIn {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  44% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  52% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+
+@keyframes esBlockRevealOut {
+  0% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+  42% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  54% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+}
+
+@keyframes esSubBarFlashIn {
+  0% {
+    transform: scaleX(0) translateX(-12%);
+    transform-origin: left center;
+    opacity: 0;
+  }
+  38% {
+    transform: scaleX(1) translateX(0%);
+    transform-origin: left center;
+    opacity: 0.85;
+  }
+  52% {
+    transform: scaleX(1) translateX(22%);
+    transform-origin: right center;
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(0) translateX(60%);
+    transform-origin: right center;
+    opacity: 0;
+  }
+}
+
+.es-nav-overlay[data-state='opening'] .es-wipe-bar {
+  animation: esBlockRevealIn 0.54s var(--nav-ease-expo) calc(var(--stagger, 0) * 60ms + 85ms) both;
+}
+
+.es-nav-overlay[data-state='opening'] .es-wipe-bar-accent {
+  animation: esSubBarFlashIn 0.46s var(--nav-ease-expo) calc(var(--stagger, 0) * 60ms + 130ms) both;
+}
+
+.es-nav-overlay[data-state='closing'] .es-wipe-bar {
+  animation: esBlockRevealOut 0.4s var(--nav-ease-expo) calc((4 - var(--stagger, 0)) * 28ms) both;
+}
+
+/* --------------------------------------------------------------------------
+   3. Active Route Outlined Typography & Center Petronas Strikethrough
+   -------------------------------------------------------------------------- */
+.es-nav-link-active {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.36);
+}
+
+@media (min-width: 768px) {
+  .es-nav-link-active {
+    -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.38);
+  }
+}
+
+.es-active-strike {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 52%;
+  height: 3px;
+  background-color: var(--nav-accent);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.48s var(--nav-ease-out) 0.3s;
+  pointer-events: none;
+}
+
+.es-nav-overlay[data-state='open'] .es-active-strike,
+.es-nav-overlay[data-state='opening'] .es-active-strike {
+  transform: translateY(-50%) scaleX(1);
+}
+
+.es-nav-overlay[data-state='closing'] .es-active-strike {
+  transform: translateY(-50%) scaleX(0);
+  transition-delay: 0s;
+  transition-duration: 0.18s;
+}
+
+.es-nav-link-label {
+  position: relative;
+  display: inline-block;
+  transition:
+    color 0.2s var(--nav-ease-out),
+    opacity 0.2s var(--nav-ease-out),
+    transform 0.28s var(--nav-ease-out);
+}
+
+.es-nav-link:hover .es-nav-link-label {
+  color: var(--nav-accent);
+  transform: translateX(4px);
+}
+
+.es-nav-link-active:hover .es-nav-link-label {
+  -webkit-text-stroke-color: rgba(0, 210, 190, 0.9);
+  transform: translateX(4px);
+}
+
+/* --------------------------------------------------------------------------
+   4. CTA Button Vertical Roll
+   -------------------------------------------------------------------------- */
+.es-cta-btn {
+  background-color: var(--nav-accent);
+  transition:
+    background-color 0.18s var(--nav-ease-out),
+    transform 0.16s var(--nav-ease-out);
+}
+
+.es-cta-btn:hover {
+  background-color: var(--nav-accent-hover);
+}
+
+.es-cta-btn:active {
+  transform: scale(0.98);
+}
+
+.es-roll-inner {
+  display: block;
+  transition: transform 0.32s var(--nav-ease-expo);
+}
+
+.es-cta-btn:hover .es-roll-inner,
+.es-social-link:hover .es-roll-inner {
+  transform: translateY(-50%);
+}
+
+/* --------------------------------------------------------------------------
+   5. Morphing Toggle Button (Two Staggered Bars <-> X with Curved Morph)
+   -------------------------------------------------------------------------- */
+.es-toggle-btn {
+  transition:
+    background-color 0.22s var(--nav-ease-out),
+    border-color 0.22s var(--nav-ease-out),
+    color 0.22s var(--nav-ease-out),
+    transform 0.16s var(--nav-ease-out);
+}
+
+.es-toggle-btn:active {
+  transform: scale(0.97);
+}
+
+.es-toggle-line {
+  transition:
+    transform 0.42s var(--nav-ease-expo),
+    opacity 0.2s ease,
+    stroke 0.22s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.es-toggle-btn[data-open='false'] .es-line-top {
+  transform: translateY(-3.5px) translateX(-1.5px) rotate(0deg);
+}
+
+.es-toggle-btn[data-open='false'] .es-line-bottom {
+  transform: translateY(3.5px) translateX(1.5px) rotate(0deg);
+}
+
+.es-toggle-btn[data-open='false']:hover .es-line-top {
+  transform: translateY(-3.5px) translateX(1.5px) rotate(0deg);
+}
+
+.es-toggle-btn[data-open='false']:hover .es-line-bottom {
+  transform: translateY(3.5px) translateX(-1.5px) rotate(0deg);
+}
+
+.es-toggle-btn[data-open='true'] .es-line-top {
+  transform: translateY(0) translateX(0) rotate(45deg);
+}
+
+.es-toggle-btn[data-open='true'] .es-line-bottom {
+  transform: translateY(0) translateX(0) rotate(-45deg);
+}
+
+@keyframes esMorphArc {
+  0% {
+    stroke-dashoffset: 64;
+    opacity: 0;
+  }
+  35% {
+    stroke-dashoffset: 18;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -64;
+    opacity: 0;
+  }
+}
+
+.es-toggle-arc {
+  stroke-dasharray: 32 64;
+  stroke-dashoffset: 64;
+  opacity: 0;
+}
+
+.es-toggle-btn[data-morphing='true'] .es-toggle-arc {
+  animation: esMorphArc 0.46s var(--nav-ease-expo) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   6. 2x2 Editorial Photo Grid Reveal & Monochrome -> Color Pop
+   -------------------------------------------------------------------------- */
+.es-photo-card {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.48s var(--nav-ease-out),
+    transform 0.56s var(--nav-ease-out),
+    border-color 0.24s ease;
+}
+
+.es-nav-overlay[data-state='opening'] .es-photo-card,
+.es-nav-overlay[data-state='open'] .es-photo-card {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--card-index, 0) * 65ms + 110ms);
+}
+
+.es-nav-overlay[data-state='closing'] .es-photo-card {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition-delay: calc((3 - var(--card-index, 0)) * 30ms);
+  transition-duration: 0.24s;
+}
+
+.es-photo-img {
+  filter: grayscale(100%) contrast(1.06) brightness(0.75);
+  transition: filter 0.36s var(--nav-ease-out);
+}
+
+.es-photo-card[data-highlighted='true'] .es-photo-img,
+.es-photo-card:hover .es-photo-img {
+  filter: grayscale(0%) contrast(1.04) brightness(1);
+}
+
+.es-photo-card[data-highlighted='true'],
+.es-photo-card:hover {
+  border-color: var(--nav-accent);
+}
+
+/* --------------------------------------------------------------------------
+   7. Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .es-nav-overlay,
+  .es-wipe-text,
+  .es-wipe-bar,
+  .es-wipe-bar-accent,
+  .es-active-strike,
+  .es-photo-card,
+  .es-photo-img,
+  .es-toggle-line,
+  .es-roll-inner {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

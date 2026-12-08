@@ -1,9 +1,20 @@
 import { useEffect, useRef } from 'react';
+import '@fontsource-variable/manrope';
+import DataConfluenceHero, { type ConfluenceTag } from '@/components/ui/data-confluence-hero';
 import { SampleIntroSection } from './components/SampleIntroSection';
 import { SummitStoryGallery } from './components/SummitStoryGallery';
 
 const AMG_BLACK = { r: 35, g: 31, b: 32 }; // #231F20
 const AMG_WHITE = { r: 255, g: 255, b: 255 }; // #FFFFFF
+
+const SUMMIT_CONFLUENCE_TAGS: ConfluenceTag[] = [
+  { id: 'ES-01', label: 'founder keynotes' },
+  { id: 'ES-02', label: 'pitch arena' },
+  { id: 'ES-03', label: 'builder labs' },
+  { id: 'ES-04', label: 'investor office' },
+  { id: 'ES-05', label: 'product showcase' },
+  { id: 'ES-06', label: 'zero to one' },
+];
 
 export function App() {
   const wrapperRef = useRef<HTMLElement>(null);
@@ -56,11 +67,26 @@ export function App() {
   return (
     <main
       ref={wrapperRef}
-      style={{ backgroundColor: '#231F20' }}
+      style={{
+        backgroundColor: '#231F20',
+        fontFamily: '"Manrope Variable", Manrope, system-ui, sans-serif',
+      }}
       className="min-h-screen w-full transition-colors duration-150"
     >
-      <SampleIntroSection onScrollToGallery={handleScrollToGallery} />
-      <div ref={galleryAnchorRef}>
+      <DataConfluenceHero
+        className="dark min-h-svh"
+        eyebrow="E-Summit · Founder Confluence"
+        titleLines={['Every builder', 'flows into one.']}
+        description="Hundreds of bold ideas, late-night prototypes, and founder stories converging on one stage built for zero-to-one momentum."
+        primaryAction={{ label: 'Explore the story', href: '#story' }}
+        secondaryAction={{ label: 'Read the manifesto', href: '#intro' }}
+        tags={SUMMIT_CONFLUENCE_TAGS}
+        accentColor="#00D2BE"
+      />
+      <div id="intro">
+        <SampleIntroSection onScrollToGallery={handleScrollToGallery} />
+      </div>
+      <div id="story" ref={galleryAnchorRef}>
         <SummitStoryGallery transparentBg />
       </div>
     </main>

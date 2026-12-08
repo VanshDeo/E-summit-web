@@ -7,6 +7,7 @@ import { RouteProgress } from "@/components/route-progress";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SummitStoryGallery } from "@/components/summit-story-gallery";
 import { GuestsAndSpeakers } from "@/components/guests-and-speakers";
+import { ThemeRevealSection } from "@/components/theme-reveal-section";
 
 const AMG_BLACK = { r: 35, g: 31, b: 32 }; // #231F20
 const AMG_WHITE = { r: 255, g: 255, b: 255 }; // #FFFFFF
@@ -62,6 +63,7 @@ export default function Home() {
       <RouteProgress />
       <Navbar entered={heroEntered} />
 
+      <ThemeRevealSection>
       <section id="home" className={`hero relative flex min-h-svh flex-col ${heroEntered ? "hero--entered" : ""}`} aria-labelledby="hero-title">
         <div className="hero__texture" aria-hidden="true" />
         <div className="h-14 shrink-0" aria-hidden="true" />
@@ -72,8 +74,8 @@ export default function Home() {
             <h1 id="hero-title" className="font-display uppercase text-petronas"><span>Apex of</span><span>Audacity</span></h1>
             <p className="hero__description">A meeting point for people ready to turn ambitious ideas into ventures, movements and momentum.</p>
             <div className="hero__actions">
-              <a className="primary-cta" href="#story">Enter the summit</a>
-              <a className="secondary-cta" href="#story">Discover the vision</a>
+              <a className="primary-cta" href="#theme">Enter the summit</a>
+              <a className="secondary-cta" href="#theme">Discover the vision</a>
             </div>
           </div>
 
@@ -101,10 +103,11 @@ export default function Home() {
 
         <footer className="hero__foot">
           <span>King George&apos;s College</span>
-          <a className="scroll-cue" href="#story"><span className="scroll-cue__line" aria-hidden="true" />Scroll to explore</a>
+          <a className="scroll-cue" href="#theme"><span className="scroll-cue__line" aria-hidden="true" />Scroll to explore</a>
           <span>A summit for ambitious ideas</span>
         </footer>
       </section>
+      </ThemeRevealSection>
 
       <div id="story" ref={storyAnchorRef}>
         <ScrollReveal variant="rise" threshold={0.02}>

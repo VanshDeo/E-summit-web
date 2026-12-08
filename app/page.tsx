@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import "@fontsource-variable/manrope";
 import { Navbar } from "@/components/navbar";
 import { Preloader } from "@/components/preloader";
 import { RouteProgress } from "@/components/route-progress";
@@ -8,6 +9,12 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { SummitStoryGallery } from "@/components/summit-story-gallery";
 import { GuestsAndSpeakers } from "@/components/guests-and-speakers";
 import { ThemeRevealSection } from "@/components/theme-reveal-section";
+import DataConfluenceHero, { type ConfluenceTag } from "@/components/ui/data-confluence-hero";
+
+const PAST_SPONSOR_TAGS: ConfluenceTag[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `SP-${String(i + 1).padStart(2, "0")}`,
+  label: `Sponsor ${i + 1}`,
+}));
 
 const AMG_BLACK = { r: 35, g: 31, b: 32 }; // #231F20
 const AMG_WHITE = { r: 255, g: 255, b: 255 }; // #FFFFFF
@@ -115,6 +122,19 @@ export default function Home() {
         </ScrollReveal>
       </div>
       <GuestsAndSpeakers />
+      <div id="sponsors" style={{ fontFamily: '"Manrope Variable", Manrope, system-ui, sans-serif' }}>
+        <DataConfluenceHero
+          className="dark min-h-svh"
+          eyebrow="E-Summit · Partners"
+          titleLines={["Past", "Sponsors"]}
+          description=""
+          primaryAction={null}
+          secondaryAction={null}
+          tags={PAST_SPONSOR_TAGS}
+          tributaries={14}
+          accentColor="#00D2BE"
+        />
+      </div>
     </main>
   );
 }

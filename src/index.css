@@ -1,20 +1,59 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --amg-black: #231F20;
-    --petronas-green: #00D2BE;
-    --amg-white: #FFFFFF;
-  }
+:root {
+  --amg-black: #231F20;
+  --petronas-green: #00D2BE;
+  --amg-white: #FFFFFF;
 
+  --background: #231F20;
+  --foreground: #FFFFFF;
+  --card: #2B2627;
+  --card-foreground: #FFFFFF;
+  --popover: #231F20;
+  --popover-foreground: #FFFFFF;
+  --primary: #00D2BE;
+  --primary-foreground: #231F20;
+  --secondary: #312C2D;
+  --secondary-foreground: #FFFFFF;
+  --muted: #312C2D;
+  --muted-foreground: #C4BFC0;
+  --accent: #00D2BE;
+  --accent-foreground: #231F20;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #00D2BE;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
   html {
     scroll-behavior: auto;
   }
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--amg-black);
-    color: var(--amg-white);
+    background-color: var(--background);
+    color: var(--foreground);
     overflow-x: hidden;
   }
 }

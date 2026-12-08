@@ -10,6 +10,7 @@ import { SummitStoryGallery } from "@/components/summit-story-gallery";
 import { GuestsAndSpeakers } from "@/components/guests-and-speakers";
 import { ThemeRevealSection } from "@/components/theme-reveal-section";
 import DataConfluenceHero, { type ConfluenceTag } from "@/components/ui/data-confluence-hero";
+import { ComingSoonChassis } from "@/components/coming-soon-chassis";
 
 const PAST_SPONSOR_TAGS: ConfluenceTag[] = Array.from({ length: 14 }, (_, i) => ({
   id: `SP-${String(i + 1).padStart(2, "0")}`,
@@ -135,6 +136,7 @@ export default function Home() {
           accentColor="#00D2BE"
         />
       </div>
+      <ComingSoonChassis accentColor="#00D2BE" />
     </main>
   );
 }

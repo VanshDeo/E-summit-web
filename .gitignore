@@ -15,4 +15,10 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+._*
+.next/
+out/
+build/
+*.tsbuildinfo
 .DS_Store

@@ -66,7 +66,7 @@ export default function Home() {
 
   return (
     <main ref={shellRef} className="site-shell min-h-screen" style={{ backgroundColor: "#231F20" }}>
-      <Preloader onComplete={completeIntro} />
+      <Preloader onComplete={completeIntro} onHandoff={completeIntro} />
       <RouteProgress />
       <Navbar entered={heroEntered} />
 

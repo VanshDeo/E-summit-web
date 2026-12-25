@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import {
   DEFAULT_BRAND,
@@ -22,7 +24,7 @@ import './Navbar.css';
 export interface NavbarProps {
   /** Reveals navbar smoothly after preloader handoff (defaults to true). */
   entered?: boolean;
-  /** Optional controlled active section id. */
+  /** Optional controlled active section/route id. */
   activeId?: string;
   /** Optional custom navigation callback. */
   onNavigate?: (href: string, id?: string) => void;
@@ -82,15 +84,17 @@ export function Navbar({
   enquiries = DEFAULT_ENQUIRIES,
   socials = DEFAULT_SOCIALS,
 }: NavbarProps) {
+  const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [surface, setSurface] = useState<'dark' | 'light'>('dark');
   const [activeSection, setActiveSection] = useState<string>(
-    subLinks[0]?.id ?? 'home'
+    pathname === '/about' ? 'about' : 'home'
   );
   const [scrollProgress, setScrollProgress] = useState(0);
   const shellRef = useRef<HTMLDivElement>(null);
 
-  const currentActiveId = activeIdProp ?? activeSection;
+  const currentActiveId =
+    activeIdProp ?? (pathname === '/about' ? 'about' : activeSection);
 
   // Ensure Navbar becomes interactive as soon as Preloader hands off (`entered = true`)
   useEffect(() => {
@@ -118,21 +122,41 @@ export function Navbar({
         docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
       setScrollProgress(progress);
 
-      const storyEl = document.getElementById('story');
-      const sponsorsEl = document.getElementById('sponsors');
-
-      if (storyEl) {
-        const storyTop = storyEl.getBoundingClientRect().top;
-        const sponsorsTop = sponsorsEl
-          ? sponsorsEl.getBoundingClientRect().top
-          : Number.POSITIVE_INFINITY;
-        const isLightZone = storyTop <= 110 && sponsorsTop > 110;
-        setSurface(isLightZone ? 'light' : 'dark');
+      // Generic surface detection via `data-nav-surface` sections (used by /about)
+      const surfaceBands = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-nav-surface]')
+      );
+      if (surfaceBands.length > 0) {
+        let matchedSurface: 'dark' | 'light' = 'dark';
+        for (const band of surfaceBands) {
+          const rect = band.getBoundingClientRect();
+          if (rect.top <= 96 && rect.bottom > 96) {
+            const val = band.dataset.navSurface;
+            if (val === 'light' || val === 'dark') {
+              matchedSurface = val;
+            }
+            break;
+          }
+        }
+        setSurface(matchedSurface);
       } else {
-        setSurface(window.scrollY > window.innerHeight * 0.85 ? 'light' : 'dark');
+        // Home page surface detection (#story -> #sponsors)
+        const storyEl = document.getElementById('story');
+        const sponsorsEl = document.getElementById('sponsors');
+
+        if (storyEl) {
+          const storyTop = storyEl.getBoundingClientRect().top;
+          const sponsorsTop = sponsorsEl
+            ? sponsorsEl.getBoundingClientRect().top
+            : Number.POSITIVE_INFINITY;
+          const isLightZone = storyTop <= 110 && sponsorsTop > 110;
+          setSurface(isLightZone ? 'light' : 'dark');
+        } else {
+          setSurface(window.scrollY > window.innerHeight * 0.85 ? 'light' : 'dark');
+        }
       }
 
-      if (!activeIdProp) {
+      if (!activeIdProp && pathname !== '/about') {
         const triggerY = window.innerHeight * 0.35;
         let matched = links[0]?.id ?? 'home';
         for (const item of links) {
@@ -158,7 +182,7 @@ export function Navbar({
       window.removeEventListener('resize', handleScroll);
       window.cancelAnimationFrame(rafId);
     };
-  }, [activeIdProp, links]);
+  }, [activeIdProp, links, pathname]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -190,7 +214,7 @@ export function Navbar({
   const renderPillButton = (cta: NavbarCta) => {
     const isAccent = cta.variant === 'accent';
     return (
-      <a
+      <Link
         key={cta.label}
         href={cta.href}
         onClick={(e) => handleNavClick(e, cta.href)}
@@ -213,7 +237,7 @@ export function Navbar({
             strokeWidth={1.6}
           />
         </span>
-      </a>
+      </Link>
     );
   };
 
@@ -261,7 +285,7 @@ export function Navbar({
           </button>
 
           {/* Center: Wing Crest + Brand Lockup */}
-          <a
+          <Link
             href={brand.href}
             onClick={(e) => handleNavClick(e, brand.href, 'home')}
             className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE]"
@@ -289,7 +313,7 @@ export function Navbar({
             >
               {brand.subLine}
             </span>
-          </a>
+          </Link>
 
           {/* Right: Two Outlined Pill Buttons (desktop >= 1024px) */}
           <div className="hidden items-center gap-2.5 lg:flex">
@@ -299,9 +323,9 @@ export function Navbar({
 
           {/* Mobile / Tablet Compact Pill CTA (< 1024px) */}
           <div className="flex items-center lg:hidden">
-            <a
+            <Link
               href={primaryCta.href}
-              onClick={(e) => handleNavClick(e, primaryCta.href)}
+              onClick={(e) => handleNavClick(e, primaryCta.href, 'about')}
               className={`am-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.12em] ${
                 isDarkText
                   ? 'border-[#007A6E] text-[#231F20]'
@@ -309,7 +333,7 @@ export function Navbar({
               }`}
             >
               <span className="relative z-10 flex items-center gap-1.5">
-                <span>PASSES</span>
+                <span>ABOUT</span>
                 <ArrowRight
                   className={`am-pill-arrow h-3 w-3 ${
                     isDarkText ? 'text-[#007A6E]' : 'text-[#00D2BE]'
@@ -317,7 +341,7 @@ export function Navbar({
                   strokeWidth={1.6}
                 />
               </span>
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -330,21 +354,21 @@ export function Navbar({
       </header>
 
       {/* ==================================================================
-          ROW 2: SLIM SLASH SUB-NAVIGATION BAR (/ STORY / SPEAKERS / SPONSORS)
+          ROW 2: SLIM SLASH SUB-NAVIGATION BAR
           ================================================================== */}
       <div className="am-row-sub relative z-40">
         <div className="mx-auto flex h-9 w-full max-w-[1600px] items-center justify-end px-4 sm:px-8 lg:px-10">
-          <nav aria-label="Section quick links">
-            <ul className="flex items-center gap-5 sm:gap-8">
+          <nav aria-label="Section quick links" className="max-w-full overflow-x-auto">
+            <ul className="flex items-center gap-3.5 sm:gap-8">
               {subLinks.map((item) => {
                 const isActive = currentActiveId === item.id;
                 return (
-                  <li key={item.id}>
-                    <a
+                  <li key={item.id} className="shrink-0">
+                    <Link
                       href={item.href}
                       data-active={isActive}
                       onClick={(e) => handleNavClick(e, item.href, item.id)}
-                      className="am-sublink inline-flex items-center gap-1.5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE]"
+                      className="am-sublink inline-flex items-center gap-1 py-2 text-[10px] font-medium uppercase tracking-[0.11em] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] sm:gap-1.5 sm:text-[11px] sm:tracking-[0.16em]"
                     >
                       <span
                         className={`font-semibold ${
@@ -355,7 +379,7 @@ export function Navbar({
                       </span>
                       <span>{item.label}</span>
                       <span className="am-sublink-underline" aria-hidden="true" />
-                    </a>
+                    </Link>
                   </li>
                 );
               })}
@@ -380,7 +404,7 @@ export function Navbar({
               const isActive = currentActiveId === item.id;
               return (
                 <li key={item.id}>
-                  <a
+                  <Link
                     href={item.href}
                     data-active={isActive}
                     onClick={(e) => handleNavClick(e, item.href, item.id)}
@@ -404,7 +428,7 @@ export function Navbar({
                     </div>
 
                     <div className="mt-5 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.14em] text-white/55 group-hover:text-white">
-                      <span>Jump to section</span>
+                      <span>Open</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 text-[#00D2BE] transition-transform duration-200 group-hover:translate-x-1"
                         strokeWidth={1.6}
@@ -415,7 +439,7 @@ export function Navbar({
                       className="am-drawer-accent-bar absolute inset-x-0 bottom-0 h-[2px]"
                       aria-hidden="true"
                     />
-                  </a>
+                  </Link>
                 </li>
               );
             })}

@@ -40,25 +40,26 @@ export const DEFAULT_BRAND: NavbarBrand = {
   topLine: 'KGC',
   bottomLine: 'E-SUMMIT',
   subLine: 'APEX OF AUDACITY · 2027',
-  href: '#home',
+  href: '/',
 };
 
 export const DEFAULT_PRIMARY_CTA: NavbarCta = {
-  label: 'ACCESS SUMMIT',
-  href: '#theme',
+  label: 'ABOUT US',
+  href: '/about',
   variant: 'accent',
 };
 
 export const DEFAULT_SECONDARY_CTA: NavbarCta = {
   label: 'EXPLORE NOW',
-  href: '#story',
+  href: '/#story',
   variant: 'outline',
 };
 
 export const DEFAULT_SUB_NAV_LINKS: SubNavItem[] = [
-  { id: 'story', label: 'STORY', href: '#story' },
-  { id: 'speakers-title', label: 'SPEAKERS', href: '#speakers-title' },
-  { id: 'sponsors', label: 'SPONSORS', href: '#sponsors' },
+  { id: 'about', label: 'ABOUT', href: '/about' },
+  { id: 'story', label: 'STORY', href: '/#story' },
+  { id: 'speakers-title', label: 'SPEAKERS', href: '/#speakers-title' },
+  { id: 'sponsors', label: 'SPONSORS', href: '/#sponsors' },
 ];
 
 export const DEFAULT_NAV_LINKS: NavLinkItem[] = [
@@ -67,35 +68,35 @@ export const DEFAULT_NAV_LINKS: NavLinkItem[] = [
     index: '01',
     label: 'HOME',
     description: 'Apex of Audacity — Main stage and summit overview',
-    href: '#home',
+    href: '/',
   },
   {
-    id: 'theme',
+    id: 'about',
     index: '02',
-    label: 'THEME',
-    description: 'The racing line, vision, and founder manifesto',
-    href: '#theme',
+    label: 'ABOUT US',
+    description: 'Get to know the team, standards, and partners behind KGC E-Summit',
+    href: '/about',
   },
   {
     id: 'story',
     index: '03',
     label: 'STORY',
     description: 'Editorial moments from past summit editions',
-    href: '#story',
+    href: '/#story',
   },
   {
     id: 'speakers-title',
     index: '04',
     label: 'SPEAKERS',
     description: 'Founders, operators, and venture partners on stage',
-    href: '#speakers-title',
+    href: '/#speakers-title',
   },
   {
     id: 'sponsors',
     index: '05',
     label: 'SPONSORS',
     description: 'Past partners and ecosystem supporters',
-    href: '#sponsors',
+    href: '/#sponsors',
   },
 ];
 

@@ -54,14 +54,15 @@ function WingCrest({ className = '' }: { className?: string }) {
       />
       <path
         d="M11 9.5H27.5L34 15.5L40.5 9.5H57"
-        stroke="#FF5500"
+        stroke="#00D2BE"
         strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M21 14H47"
-        stroke="#DC1E00"
+        stroke="currentColor"
+        strokeOpacity="0.55"
         strokeWidth="1.3"
         strokeLinecap="round"
       />
@@ -185,26 +186,30 @@ export function Navbar({
         key={cta.label}
         href={cta.href}
         onClick={(e) => handleNavClick(e, cta.href)}
-        className={`am-pill-btn inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500] ${
+        className={`am-pill-btn inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] ${
           isAccent
             ? surface === 'dark'
-              ? 'border-[#FF5500]/75 text-white'
-              : 'border-[#DC1E00] text-[#DC1E00]'
+              ? 'border-[#00D2BE]/80 text-white'
+              : 'border-[#007A6E] text-[#231F20]'
             : surface === 'dark'
             ? 'border-white/25 text-white/90'
-            : 'border-[#190907]/25 text-[#190907]'
+            : 'border-[#231F20]/25 text-[#231F20]'
         }`}
       >
         <span className="relative z-10 flex items-center gap-2">
           <span>{cta.label}</span>
           <ArrowRight
-            className="am-pill-arrow h-3.5 w-3.5 shrink-0 text-[#FF5500]"
+            className={`am-pill-arrow h-3.5 w-3.5 shrink-0 ${
+              surface === 'dark' ? 'text-[#00D2BE]' : 'text-[#007A6E]'
+            }`}
             strokeWidth={1.6}
           />
         </span>
       </a>
     );
   };
+
+  const isDarkText = !drawerOpen && surface === 'light';
 
   return (
     <div
@@ -230,17 +235,17 @@ export function Navbar({
             aria-label={
               drawerOpen ? 'Close navigation menu' : 'Open navigation menu'
             }
-            className="am-hamburger-btn relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]"
+            className="am-hamburger-btn relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE]"
           >
             <span className="relative flex h-4 w-6 items-center justify-center">
               <span
                 className={`am-hamburger-line am-line-top absolute h-[1.5px] w-6 rounded-full ${
-                  drawerOpen || surface === 'dark' ? 'bg-white' : 'bg-[#190907]'
+                  isDarkText ? 'bg-[#231F20]' : 'bg-white'
                 }`}
               />
               <span
                 className={`am-hamburger-line am-line-bottom absolute h-[1.5px] w-6 rounded-full ${
-                  drawerOpen || surface === 'dark' ? 'bg-white' : 'bg-[#190907]'
+                  isDarkText ? 'bg-[#231F20]' : 'bg-white'
                 }`}
               />
             </span>
@@ -250,29 +255,27 @@ export function Navbar({
           <a
             href={brand.href}
             onClick={(e) => handleNavClick(e, brand.href, 'home')}
-            className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]"
+            className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE]"
             aria-label={`${brand.topLine} ${brand.bottomLine}`}
           >
             <div className="flex items-center gap-1.5 sm:gap-2.5">
               <WingCrest className="hidden h-4 w-11 transition-transform duration-300 group-hover:scale-105 sm:block" />
               <span
                 className={`hidden h-3.5 w-px sm:block ${
-                  drawerOpen || surface === 'dark'
-                    ? 'bg-white/25'
-                    : 'bg-[#190907]/20'
+                  isDarkText ? 'bg-[#231F20]/20' : 'bg-white/25'
                 }`}
                 aria-hidden="true"
               />
-              <span className="whitespace-nowrap text-[12px] font-semibold tracking-[0.12em] uppercase sm:text-[14px] sm:tracking-[0.14em]">
-                <span className="text-[#FF5500]">{brand.topLine}</span>{' '}
+              <span className="whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.12em] sm:text-[14px] sm:tracking-[0.14em]">
+                <span className={isDarkText ? 'text-[#007A6E]' : 'text-[#00D2BE]'}>
+                  {brand.topLine}
+                </span>{' '}
                 <span>{brand.bottomLine}</span>
               </span>
             </div>
             <span
-              className={`hidden text-[8px] font-medium tracking-[0.26em] uppercase sm:block ${
-                drawerOpen || surface === 'dark'
-                  ? 'text-white/55'
-                  : 'text-[#190907]/55'
+              className={`hidden text-[8px] font-medium uppercase tracking-[0.26em] sm:block ${
+                isDarkText ? 'text-[#231F20]/60' : 'text-white/55'
               }`}
             >
               {brand.subLine}
@@ -290,11 +293,20 @@ export function Navbar({
             <a
               href={primaryCta.href}
               onClick={(e) => handleNavClick(e, primaryCta.href)}
-              className="am-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FF5500]/75 px-3 text-[10px] font-medium uppercase tracking-[0.12em]"
+              className={`am-pill-btn inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.12em] ${
+                isDarkText
+                  ? 'border-[#007A6E] text-[#231F20]'
+                  : 'border-[#00D2BE]/80 text-white'
+              }`}
             >
               <span className="relative z-10 flex items-center gap-1.5">
                 <span>PASSES</span>
-                <ArrowRight className="h-3 w-3 text-[#FF5500]" strokeWidth={1.6} />
+                <ArrowRight
+                  className={`am-pill-arrow h-3 w-3 ${
+                    isDarkText ? 'text-[#007A6E]' : 'text-[#00D2BE]'
+                  }`}
+                  strokeWidth={1.6}
+                />
               </span>
             </a>
           </div>
@@ -323,9 +335,15 @@ export function Navbar({
                       href={item.href}
                       data-active={isActive}
                       onClick={(e) => handleNavClick(e, item.href, item.id)}
-                      className="am-sublink inline-flex items-center gap-1.5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5500]"
+                      className="am-sublink inline-flex items-center gap-1.5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE]"
                     >
-                      <span className="font-semibold text-[#FF5500]">/</span>
+                      <span
+                        className={`font-semibold ${
+                          isDarkText ? 'text-[#007A6E]' : 'text-[#00D2BE]'
+                        }`}
+                      >
+                        /
+                      </span>
                       <span>{item.label}</span>
                       <span className="am-sublink-underline" aria-hidden="true" />
                     </a>
@@ -338,14 +356,14 @@ export function Navbar({
       </div>
 
       {/* ==================================================================
-          SLIDE-DOWN NAVIGATION DRAWER (Triggered by Left Hamburger Button)
+          SLIDE-DOWN NAVIGATION DRAWER (AMG Black + Petronas Green)
           ================================================================== */}
       <nav
         id="am-nav-drawer"
         data-open={drawerOpen}
         aria-label="Primary navigation drawer"
         aria-hidden={!drawerOpen}
-        className="am-drawer fixed inset-x-0 top-16 z-40 border-b border-[#FF5500]/25 text-white shadow-2xl"
+        className="am-drawer fixed inset-x-0 top-16 z-40 border-b border-[#00D2BE]/25 text-white shadow-2xl"
       >
         <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-8 lg:px-10 lg:py-10">
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-5 md:gap-4">
@@ -360,18 +378,18 @@ export function Navbar({
                     style={{ '--stagger': idx } as React.CSSProperties}
                     className={`am-drawer-item group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border p-4 sm:p-5 ${
                       isActive
-                        ? 'border-[#FF5500]/70 bg-[#FF5500]/10'
-                        : 'border-white/10 bg-white/[0.03] hover:border-[#FF5500]/55 hover:bg-white/[0.06]'
+                        ? 'border-[#00D2BE]/70 bg-[#00D2BE]/10'
+                        : 'border-white/10 bg-white/[0.03] hover:border-[#00D2BE]/55 hover:bg-white/[0.06]'
                     }`}
                   >
                     <div>
-                      <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-[#FF5500]">
+                      <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-[#00D2BE]">
                         {item.index} /
                       </span>
-                      <h2 className="mt-2 text-[20px] font-semibold tracking-[0.06em] uppercase text-white transition-colors duration-200 group-hover:text-[#FF6E1A]">
+                      <h2 className="mt-2 text-[20px] font-semibold uppercase tracking-[0.06em] text-white transition-colors duration-200 group-hover:text-[#00D2BE]">
                         {item.label}
                       </h2>
-                      <p className="mt-2 text-[12px] leading-[1.5] text-white/60">
+                      <p className="mt-2 text-[12px] leading-[1.5] text-white/65">
                         {item.description}
                       </p>
                     </div>
@@ -379,7 +397,7 @@ export function Navbar({
                     <div className="mt-5 flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.14em] text-white/55 group-hover:text-white">
                       <span>Jump to section</span>
                       <ArrowRight
-                        className="h-3.5 w-3.5 text-[#FF5500] transition-transform duration-200 group-hover:translate-x-1"
+                        className="h-3.5 w-3.5 text-[#00D2BE] transition-transform duration-200 group-hover:translate-x-1"
                         strokeWidth={1.6}
                       />
                     </div>
@@ -403,7 +421,7 @@ export function Navbar({
 
             <a
               href={enquiries.href}
-              className="text-[12px] font-medium tracking-[0.12em] text-white/65 uppercase transition-colors duration-200 hover:text-[#FF6E1A]"
+              className="text-[12px] font-medium uppercase tracking-[0.12em] text-white/65 transition-colors duration-200 hover:text-[#00D2BE]"
             >
               {enquiries.label} — {enquiries.email}
             </a>
@@ -415,7 +433,7 @@ export function Navbar({
                     href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors duration-200 hover:text-[#FF5500]"
+                    className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75 transition-colors duration-200 hover:text-[#00D2BE]"
                   >
                     {social.label}
                   </a>

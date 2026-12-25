@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   DEFAULT_BRAND,
@@ -88,8 +88,16 @@ export function Navbar({
     subLinks[0]?.id ?? 'home'
   );
   const [scrollProgress, setScrollProgress] = useState(0);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   const currentActiveId = activeIdProp ?? activeSection;
+
+  // Ensure Navbar becomes interactive as soon as Preloader hands off (`entered = true`)
+  useEffect(() => {
+    if (entered && shellRef.current) {
+      shellRef.current.inert = false;
+    }
+  }, [entered]);
 
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
@@ -186,7 +194,7 @@ export function Navbar({
         key={cta.label}
         href={cta.href}
         onClick={(e) => handleNavClick(e, cta.href)}
-        className={`am-pill-btn inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] ${
+        className={`am-pill-btn inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] ${
           isAccent
             ? surface === 'dark'
               ? 'border-[#00D2BE]/80 text-white'
@@ -213,6 +221,7 @@ export function Navbar({
 
   return (
     <div
+      ref={shellRef}
       data-surface={drawerOpen ? 'dark' : surface}
       className={`am-navbar-shell fixed inset-x-0 top-0 z-50 ${
         entered
@@ -282,14 +291,14 @@ export function Navbar({
             </span>
           </a>
 
-          {/* Right: Two Outlined Pill Buttons */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          {/* Right: Two Outlined Pill Buttons (desktop >= 1024px) */}
+          <div className="hidden items-center gap-2.5 lg:flex">
             {renderPillButton(primaryCta)}
             {renderPillButton(secondaryCta)}
           </div>
 
-          {/* Mobile Compact Pill CTA */}
-          <div className="flex items-center md:hidden">
+          {/* Mobile / Tablet Compact Pill CTA (< 1024px) */}
+          <div className="flex items-center lg:hidden">
             <a
               href={primaryCta.href}
               onClick={(e) => handleNavClick(e, primaryCta.href)}
@@ -366,7 +375,7 @@ export function Navbar({
         className="am-drawer fixed inset-x-0 top-16 z-40 border-b border-[#00D2BE]/25 text-white shadow-2xl"
       >
         <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-8 lg:px-10 lg:py-10">
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-5 md:gap-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:gap-4">
             {links.map((item, idx) => {
               const isActive = currentActiveId === item.id;
               return (
@@ -414,7 +423,7 @@ export function Navbar({
 
           {/* Mobile Action Pills + Footer Row */}
           <div className="mt-6 flex flex-col justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2.5 md:hidden">
+            <div className="flex flex-wrap items-center gap-2.5 lg:hidden">
               {renderPillButton(primaryCta)}
               {renderPillButton(secondaryCta)}
             </div>

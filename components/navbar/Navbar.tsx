@@ -88,13 +88,18 @@ export function Navbar({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [surface, setSurface] = useState<'dark' | 'light'>('dark');
   const [activeSection, setActiveSection] = useState<string>(
-    pathname === '/about' ? 'about' : 'home'
+    pathname === '/about' ? 'about' : pathname === '/events' ? 'events' : 'home'
   );
   const [scrollProgress, setScrollProgress] = useState(0);
   const shellRef = useRef<HTMLDivElement>(null);
 
   const currentActiveId =
-    activeIdProp ?? (pathname === '/about' ? 'about' : activeSection);
+    activeIdProp ??
+    (pathname === '/about'
+      ? 'about'
+      : pathname === '/events'
+      ? 'events'
+      : activeSection);
 
   // Ensure Navbar becomes interactive as soon as Preloader hands off (`entered = true`)
   useEffect(() => {
@@ -156,7 +161,7 @@ export function Navbar({
         }
       }
 
-      if (!activeIdProp && pathname !== '/about') {
+      if (!activeIdProp && pathname !== '/about' && pathname !== '/events') {
         const triggerY = window.innerHeight * 0.35;
         let matched = links[0]?.id ?? 'home';
         for (const item of links) {
@@ -357,9 +362,9 @@ export function Navbar({
           ROW 2: SLIM SLASH SUB-NAVIGATION BAR
           ================================================================== */}
       <div className="am-row-sub relative z-40">
-        <div className="mx-auto flex h-9 w-full max-w-[1600px] items-center justify-end px-4 sm:px-8 lg:px-10">
-          <nav aria-label="Section quick links" className="max-w-full overflow-x-auto">
-            <ul className="flex items-center gap-3.5 sm:gap-8">
+        <div className="mx-auto flex h-9 w-full max-w-[1600px] items-center justify-center px-3 sm:justify-end sm:px-8 lg:px-10">
+          <nav aria-label="Section quick links" className="overflow-hidden">
+            <ul className="flex items-center gap-2 sm:gap-8">
               {subLinks.map((item) => {
                 const isActive = currentActiveId === item.id;
                 return (
@@ -368,7 +373,7 @@ export function Navbar({
                       href={item.href}
                       data-active={isActive}
                       onClick={(e) => handleNavClick(e, item.href, item.id)}
-                      className="am-sublink inline-flex items-center gap-1 py-2 text-[10px] font-medium uppercase tracking-[0.11em] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] sm:gap-1.5 sm:text-[11px] sm:tracking-[0.16em]"
+                      className="am-sublink inline-flex items-center gap-1 whitespace-nowrap py-1.5 text-[9.5px] font-medium uppercase tracking-[0.03em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D2BE] sm:gap-1.5 sm:py-2 sm:text-[11px] sm:tracking-[0.16em]"
                     >
                       <span
                         className={`font-semibold ${

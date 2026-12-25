@@ -50,16 +50,16 @@ export const DEFAULT_PRIMARY_CTA: NavbarCta = {
 };
 
 export const DEFAULT_SECONDARY_CTA: NavbarCta = {
-  label: 'EXPLORE NOW',
-  href: '/#story',
+  label: 'EVENTS',
+  href: '/events',
   variant: 'outline',
 };
 
 export const DEFAULT_SUB_NAV_LINKS: SubNavItem[] = [
   { id: 'about', label: 'ABOUT', href: '/about' },
+  { id: 'events', label: 'EVENTS', href: '/events' },
   { id: 'story', label: 'STORY', href: '/#story' },
   { id: 'speakers-title', label: 'SPEAKERS', href: '/#speakers-title' },
-  { id: 'sponsors', label: 'SPONSORS', href: '/#sponsors' },
 ];
 
 export const DEFAULT_NAV_LINKS: NavLinkItem[] = [
@@ -78,25 +78,25 @@ export const DEFAULT_NAV_LINKS: NavLinkItem[] = [
     href: '/about',
   },
   {
-    id: 'story',
+    id: 'events',
     index: '03',
+    label: 'EVENTS',
+    description: 'Competitions, pitch finals, hardware sprints, and workshops',
+    href: '/events',
+  },
+  {
+    id: 'story',
+    index: '04',
     label: 'STORY',
     description: 'Editorial moments from past summit editions',
     href: '/#story',
   },
   {
     id: 'speakers-title',
-    index: '04',
+    index: '05',
     label: 'SPEAKERS',
     description: 'Founders, operators, and venture partners on stage',
     href: '/#speakers-title',
-  },
-  {
-    id: 'sponsors',
-    index: '05',
-    label: 'SPONSORS',
-    description: 'Past partners and ecosystem supporters',
-    href: '/#sponsors',
   },
 ];
 
